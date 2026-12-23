@@ -867,3 +867,11 @@ table, .time-chip, .timeline .ticks, .score-ring span, .pd-row, .good-day b, .wi
 .pred-list .dasa-tone, .pred-time .dasa-tone { white-space: nowrap; }
 .ask-pred .pred-facts { margin: 0.6rem 0; }
 .ask-pred > .hint { margin: 0.75rem 0 0.5rem; }
+
+/* "What is Jyotisham?" guide (owner request 2026-12-22). */
+.jyotisham-guide { max-width: 52rem; }
+.jyotisham-guide section { margin-top: 2rem; }
+.jyotisham-guide table th[scope="row"] { white-space: nowrap; vertical-align: top; }
+.jyotisham-guide .guide-steps { display: grid; gap: 0.5rem; padding-left: 1.4rem; }
+.jyotisham-guide ul { display: grid; gap: 0.4rem; }
+.guide-link { margin-top: 1rem; }

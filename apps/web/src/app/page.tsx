@@ -7,6 +7,7 @@ import { Reveal } from '@/components/Reveal';
 import { SampleChart } from '@/components/SampleChart';
 import { getDict } from '@/lib/i18n/server';
 import { HOME } from '@/lib/i18n/ui-home';
+import { JYOTISHAM } from '@/lib/i18n/ui-jyotisham';
 import { ROUTES } from '@/lib/routes';
 import { currentUser } from '@/lib/server/session';
 
@@ -34,6 +35,7 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
             </h1>
             <p className="lead">{h.lead}</p>
             {start}
+            <p className="guide-link"><Link href={ROUTES.jyotisham.path}>{JYOTISHAM[locale].homeLink} →</Link></p>
           </div>
           <DayDial />
         </div>
