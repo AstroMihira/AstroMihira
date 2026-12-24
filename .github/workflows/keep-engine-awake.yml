@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   ping:
-    if: github.repository == 'Aditya-Pathanjali/GrahaVaani'
+    if: github.repository == 'AstroMihira/AstroMihira'
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
