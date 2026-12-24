@@ -34,6 +34,10 @@ Environment variable on Render: `ENGINE_SIGNING_SECRET` = a long random value
 (`node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`). With it set, the engine
 refuses any request not signed by the web app. Note the service URL for the next step.
 
+The free plan sleeps after 15 idle minutes. A job on cron-job.org opens `<service URL>/v1/health` every 5 minutes
+to keep it awake (decision D37). If you change the connected repository in Render, check that the runtime is still
+**Python 3** and that the build and start commands above are unchanged.
+
 ## 3. Web (Vercel)
 
 Import the repo, set the root directory to `apps/web`, and pick the function region next to the database
