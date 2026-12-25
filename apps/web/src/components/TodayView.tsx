@@ -246,8 +246,8 @@ function Reading({ payload, following, now, dim, birthDate }: { payload: TodayPa
         {r.windows.length > 1 && (
           <p className="small muted">
             {nowWindow
-              ? <>{clock(span.start, d)} – {clock(span.end, d)} <span className="badge">{t.common.now}</span></>
-              : t.today.basedOn(`${clock(span.start, d)} – ${clock(span.end, d)}`)}
+              ? <>{clock(span.start, '')} – {clock(span.end, '')} <span className="badge">{t.common.now}</span></>
+              : t.today.basedOn(`${clock(span.start, '')} – ${clock(span.end, '')}`)}
           </p>
         )}
       </section>
