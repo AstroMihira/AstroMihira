@@ -17,5 +17,5 @@ export function NextTara({ r, periods, now }: { r: DayReading; periods: TaraPeri
   const current = currentPeriod(r, periods, now);
   if (current >= 0 && current < periods.length - 1) return null;
   const next = r.tara_guide[last.tara.number % 9];
-  return <p className="small muted next-tara">{t.today.nextTara(name('tara', next.name), clock(last.end, ''))}</p>;
+  return <p className="next-tara"><b>{t.today.nextTara(name('tara', next.name), clock(last.end, ''))}</b></p>;
 }

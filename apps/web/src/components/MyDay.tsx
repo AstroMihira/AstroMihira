@@ -87,8 +87,7 @@ export function MyDay({ profile }: { profile: Profile }) {
  */
 function WhyToday({ r, periods, clock }: { r: DayReading; periods: TaraPeriod[]; clock: (iso: string, day: string) => string }) {
   const { t, name } = useI18n();
-  const day = r.windows[0]?.start.slice(0, 10) ?? '';
-  const at = (iso: string) => clock(iso, day);
+  const at = (iso: string) => clock(iso, ''); // always with the date, as on Your Day Today
   const live = windowNow(r, Date.now());
   return (
     <ul className="my-day-why">
