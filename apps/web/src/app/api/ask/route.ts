@@ -49,7 +49,13 @@ export async function POST(req: Request) {
   if (tool === 'match') return reply({ facts: { tool }, place });
 
   if (!NEEDS_BIRTH[tool]) {
-    const res = await enginePanchang({ date: day, zone: city.tz, lat: city.lat, lon: city.lon });
+    const readPanchang = (on: string) => enginePanchang({ date: on, zone: city.tz, lat: city.lat, lon: city.lon });
+    let res = await readPanchang(day);
+    if (res.ok && tool === 'lagnam_now') {
+      // Between midnight and sunrise the lagnam rising now is in the day before's list.
+      const running = runningDay(res.data.panchang, Date.now());
+      if (running !== day) res = await readPanchang(running);
+    }
     if (!res.ok) return NextResponse.json(res.error, { status: res.status });
     return reply({ facts: panchangFacts(tool as 'panchang_today' | 'lagnam_now', res.data.panchang, Date.now()), place });
   }
