@@ -11,11 +11,13 @@ import { fmtClock, ProfileSwitcher } from '@/components/ProfilesManager';
 import { SampleChart } from '@/components/SampleChart';
 import { profilePlace, useAccount } from '@/lib/account-client';
 import type { StoredChart } from '@/lib/chart-types';
+import { shownWindow, taraPeriods, tarasAround, windowNow } from '@/lib/day-window';
 import { fmtDate, ordinal } from '@/lib/glossary';
 import { useI18n } from '@/lib/i18n/client';
 import { SET } from '@/lib/i18n/ui-settings';
 import { ROUTES } from '@/lib/routes';
 import { useClock, useSettings, zoneOffset } from '@/lib/settings-client';
+import type { Panchang } from '@/lib/panchang-types';
 import type { DayReading, DayWindow, Quality, TodayPayload } from '@/lib/today-types';
 
 export type Birth = { name?: string; date: string; time: string; placeId: number; fold: 0 | 1 | null; place: PlaceHit };
@@ -183,9 +185,10 @@ function Reading({ payload, now, dim, birthDate }: { payload: TodayPayload; now:
   const { reading: r, panchang: p } = payload.response;
   const { avoidRows, goodRows } = useTimeRows(p);
   const d = p.date;
-  const v = t.today.verdict[r.headline.verdict];
   const isToday = Date.parse(p.sun.sunrise) <= now && now < Date.parse(p.sun.next_sunrise);
-  const nowWindow = isToday ? r.windows.find((w) => Date.parse(w.start) <= now && now < Date.parse(w.end)) : undefined;
+  const nowWindow = windowNow(r, now);
+  const main = shownWindow(r, now);
+  const v = t.today.verdict[main.verdict];
   const until = (iso: string) => t.today.untilT(fmtDate(iso));
 
   return (
@@ -198,12 +201,14 @@ function Reading({ payload, now, dim, birthDate }: { payload: TodayPayload; now:
         </p>
       </header>
 
-      <section className={`verdict-card ${r.headline.verdict}`}>
+      <section className={`verdict-card ${main.verdict}`}>
         <p className="verdict-title">{v.title}</p>
         <p>{v.line}</p>
         {r.windows.length > 1 && (
           <p className="small muted">
-            {t.today.basedOn(`${clock(r.headline.window_start, d)} – ${clock(r.headline.window_end, d)}`)}
+            {nowWindow
+              ? <>{clock(main.start, d)} – {clock(main.end, d)} <span className="badge">{t.common.now}</span></>
+              : t.today.basedOn(`${clock(main.start, d)} – ${clock(main.end, d)}`)}
           </p>
         )}
       </section>
@@ -224,13 +229,13 @@ function Reading({ payload, now, dim, birthDate }: { payload: TodayPayload; now:
         <p className="small"><Link href={ROUTES.panchangam.path}>{t.nav.panchangam} →</Link></p>
       </section>
 
-      <TaraSection r={r} day={d} />
+      <TaraSection r={r} stars={p.nakshatra} day={d} now={now} />
 
       <section>
         <h2>{t.today.why}</h2>
         <div className="windows">
           {r.windows.map((w, i) => (
-            <WindowCard key={w.start} w={w} day={d} first={i === 0} last={i === r.windows.length - 1}
+            <WindowCard key={w.start} w={w} first={i === 0} last={i === r.windows.length - 1}
               current={nowWindow?.start === w.start} />
           ))}
         </div>
@@ -285,7 +290,7 @@ function Reading({ payload, now, dim, birthDate }: { payload: TodayPayload; now:
         <h2>{t.today.howWorked}</h2>
         <p lang="en">
           Tarabalam counts from your birth star to the day&apos;s star: Sampat, Kshema, Sadhana, Mitra and Parama Mitra
-          are good; Vipat, Pratyak and Naidhana are not; your own star (Janma) is mixed. Chandrabalam counts from your
+          are good; Vipat, Pratyak and Naidhana are not; Janma (your own star, the 10th and the 19th) is mixed. Chandrabalam counts from your
           Moon sign to the day&apos;s Moon sign: 1st, 3rd, 6th, 7th, 10th and 11th are good; 8th is Chandrashtamam.
           The day runs from sunrise to the next sunrise in your city. Born {fmtDate(birthDate)}; your details stay in
           this browser tab only.
@@ -298,23 +303,56 @@ function Reading({ payload, now, dim, birthDate }: { payload: TodayPayload; now:
 /** Chip colour for a tara or chandra quality; neutral and weak use the default (mixed) colour. */
 const CHIP: Record<Quality, string> = { good: 'good', bad: 'careful', neutral: '', weak: '' };
 
-/** Today's tara in plain words, how it was counted, and a guide to all nine. */
-function TaraSection({ r, day }: { r: DayReading; day: string }) {
+/**
+ * The tara running now in plain words, how it was counted, and a guide to all nine. Above it: the
+ * past, current and next tara with their hours. Other days list their own taras and open on the one
+ * covering most daylight.
+ */
+function TaraSection({ r, stars, day, now }: { r: DayReading; stars: Panchang['nakshatra']; day: string; now: number }) {
   const { clock } = useClock();
   const { t, locale, name } = useI18n();
-  const main = r.windows.find((w) => w.start === r.headline.window_start) ?? r.windows[0];
+  const main = shownWindow(r, now);
+  const live = windowNow(r, now) !== undefined;
+  const periods = taraPeriods(r);
+  const steps = tarasAround(r, stars, now);
+  // Always with the date (owner request 2026-12-24): these times often cross midnight.
+  const dated = (iso: string) => clock(iso, '');
   const guide = r.tara_guide ?? [];
   const g = guide[main.tara.number - 1];
   const taraName = (n: string) => name('tara', n);
-  const later: DayWindow[] = [];
-  let last = main.tara.number;
-  for (const w of r.windows.slice(r.windows.indexOf(main) + 1)) {
-    if (w.tara.number !== last) later.push(w);
-    last = w.tara.number;
-  }
   return (
     <section>
       <h2>{t.today.taraToday}</h2>
+      {steps ? (
+        <ol className="tara-day">
+          {steps.map((x) => (
+            <li key={x.state} className={x.state}>
+              <span className="tara-step">{x.state === 'now' ? <span className="badge">{t.common.now}</span> : t.today.taraStep[x.state]}</span>
+              <b>{taraName(x.name)}</b>
+              <span className={`chip ${CHIP[x.quality]}`}>{t.today.quality[x.quality]}</span>
+              <span className="tara-when small muted">
+                {x.start && x.end ? `${dated(x.start)} – ${dated(x.end)}`
+                  : x.start ? t.today.fromT(dated(x.start))
+                  : t.today.untilT(dated(x.end!))}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : periods.length > 1 && (
+        <ol className="tara-day">
+          {periods.map((p, i) => (
+            <li key={p.start}>
+              <b>{taraName(p.tara.name)}</b>
+              <span className={`chip ${CHIP[p.tara.quality]}`}>{t.today.quality[p.tara.quality]}</span>
+              <span className="tara-when small muted">
+                {i === 0 ? t.today.untilT(dated(p.end))
+                  : i === periods.length - 1 ? t.today.fromT(dated(p.start))
+                  : `${dated(p.start)} – ${dated(p.end)}`}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
       <div className={`tara-card ${CHIP[main.tara.quality]}`}>
         <p className="window-head">
           <b className="tara-name">{taraName(main.tara.name)}</b>
@@ -334,11 +372,6 @@ function TaraSection({ r, day }: { r: DayReading; day: string }) {
               {g.go_easy_on && <li><b>{t.today.goEasy}:</b> <span lang="en">{g.go_easy_on}</span></li>}
             </ul>
           </>
-        )}
-        {later.length > 0 && (
-          <p className="small muted">
-            {t.today.laterToday}: {later.map((w) => t.today.fromTime(clock(w.start, day), taraName(w.tara.name))).join(' · ')}
-          </p>
         )}
       </div>
 
@@ -360,7 +393,7 @@ function TaraSection({ r, day }: { r: DayReading; day: string }) {
                     <td className="num">{i + 1}</td>
                     <td>
                       <b>{taraName(x.name)}</b>
-                      {i + 1 === main.tara.number && <span className="badge">{t.common.today}</span>}
+                      {i + 1 === main.tara.number && <span className="badge">{live && periods.length > 1 ? t.common.now : t.common.today}</span>}
                       <div className="muted small" lang="en">{x.meaning}</div>
                     </td>
                     <td className="small">{[i + 1, i + 10, i + 19].join(', ')}</td>
@@ -379,14 +412,15 @@ function TaraSection({ r, day }: { r: DayReading; day: string }) {
 
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function WindowCard({ w, day, first, last, current }: { w: DayWindow; day: string; first: boolean; last: boolean; current: boolean }) {
+function WindowCard({ w, first, last, current }: { w: DayWindow; first: boolean; last: boolean; current: boolean }) {
   const { clock } = useClock();
+  const dated = (iso: string) => clock(iso, ''); // always with the date, as in the tara boxes
   const { t, locale, name, rasi } = useI18n();
   const when = first && last
     ? t.today.allDay
-    : first ? t.today.untilT(clock(w.end, day))
-    : last ? t.today.fromT(clock(w.start, day))
-    : `${clock(w.start, day)} – ${clock(w.end, day)}`;
+    : first ? t.today.untilT(dated(w.end))
+    : last ? t.today.fromT(dated(w.start))
+    : `${dated(w.start)} – ${dated(w.end)}`;
   return (
     <div className={`window ${w.verdict}`}>
       <p className="window-head">

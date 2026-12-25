@@ -4,6 +4,7 @@ import { Logo } from '@/components/Logo';
 import { getDict } from '@/lib/i18n/server';
 import { CONTACT } from '@/lib/i18n/ui-contact';
 import { HOME } from '@/lib/i18n/ui-home';
+import { JYOTISHAM } from '@/lib/i18n/ui-jyotisham';
 import { SET } from '@/lib/i18n/ui-settings';
 import { NAV, ROUTES } from '@/lib/routes';
 
@@ -20,7 +21,10 @@ export async function SiteFooter({ signedIn }: { signedIn: boolean }) {
         </div>
         <nav aria-labelledby="foot-readings" className="foot-readings">
           <h2 id="foot-readings">{f.readings}</h2>
-          <ul>{NAV.map((k) => <li key={k}><Link href={ROUTES[k].path}>{t.nav[k]}</Link></li>)}</ul>
+          <ul>
+            {NAV.map((k) => <li key={k}><Link href={ROUTES[k].path}>{t.nav[k]}</Link></li>)}
+            <li><Link href={ROUTES.jyotisham.path}>{JYOTISHAM[locale].footLink}</Link></li>
+          </ul>
         </nav>
         <nav aria-labelledby="foot-account">
           <h2 id="foot-account">{f.account}</h2>

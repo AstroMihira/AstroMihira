@@ -5,6 +5,7 @@
  * birth date, time or place: in step C2 they are what the AI sees, and nothing else.
  * Pure functions, shared by the server route and the page.
  */
+import { shownWindow } from '@/lib/day-window';
 import type { Activity, MuhurtamResponse } from '@/lib/muhurtam-types';
 import type { Panchang, Span } from '@/lib/panchang-types';
 import type { Direction, Quality, TodayResponse, Verdict } from '@/lib/today-types';
@@ -110,10 +111,10 @@ export function personFacts(tool: 'house_facing' | 'my_basics' | 'day_for_me', r
       dasa: rd.dasa ? { maha: rd.dasa.maha.lord, antar: rd.dasa.antar.lord, antar_end: rd.dasa.antar.end } : null,
     };
   }
-  const main = rd.windows.find((w) => w.start === rd.headline.window_start) ?? rd.windows[0];
+  const main = shownWindow(rd, Date.now());
   return {
-    tool, date: r.panchang.date, verdict: rd.headline.verdict,
-    window: { start: rd.headline.window_start, end: rd.headline.window_end },
+    tool, date: r.panchang.date, verdict: main.verdict,
+    window: { start: main.start, end: main.end },
     tara: { name: main.tara.name, quality: main.tara.quality },
     chandra: { house: main.chandra.house, quality: main.chandra.quality, chandrashtamam: main.chandra.chandrashtamam },
     rahu_kalam: r.panchang.avoid_times.rahu_kalam, yamagandam: r.panchang.avoid_times.yamagandam,

@@ -132,14 +132,13 @@ const en = {
   },
   today: {
     taraToday: 'Tarabalam today',
+    taraStep: { past: 'Past', next: 'Next' },
     taraNumber: (n: number) => `Tara ${n} of 9`,
     howCounted: (birth: string, day: string, count: number, n: number, name: string) =>
       `Count from your birth star (${birth}) to today's star (${day}): ${count}.` +
       (count > 9 ? ` The taras repeat every 9 stars, so ${count} counts as ${n}.` : '') + ` That is ${name} tara.`,
     goodFor: 'Good for',
     goEasy: 'Go easy on',
-    laterToday: 'Later in the day',
-    fromTime: (time: string, name: string) => `From ${time}: ${name}`,
     guideTitle: 'What the nine taras mean',
     guideIntro: "Count from your birth star to the day's star; every 9 stars the cycle starts again. Today's tara is highlighted.",
     guideCol: { counts: 'Star count', tara: 'Tara', nature: 'Nature', simple: 'In simple words' },
@@ -358,14 +357,13 @@ const hi: Dict = {
   },
   today: {
     taraToday: 'आज का ताराबल',
+    taraStep: { past: 'बीता', next: 'अगला' },
     taraNumber: (n: number) => `9 में से ${n}वीं तारा`,
     howCounted: (birth: string, day: string, count: number, n: number, name: string) =>
       `आपके जन्म नक्षत्र (${birth}) से आज के नक्षत्र (${day}) तक गिनती: ${count}।` +
       (count > 9 ? ` तारा हर 9 नक्षत्र पर दोहराती है, इसलिए ${count} = ${n}।` : '') + ` यानी ${name} तारा।`,
     goodFor: 'इसके लिए अच्छा',
     goEasy: 'इनमें सावधानी',
-    laterToday: 'दिन में आगे',
-    fromTime: (time: string, name: string) => `${time} से: ${name}`,
     guideTitle: 'नौ ताराओं का अर्थ',
     guideIntro: 'अपने जन्म नक्षत्र से दिन के नक्षत्र तक गिनें; हर 9 नक्षत्र पर चक्र फिर शुरू होता है। आज की तारा चिह्नित है।',
     guideCol: { counts: 'गिनती', tara: 'तारा', nature: 'स्वभाव', simple: 'सरल शब्दों में' },
@@ -582,14 +580,13 @@ const te: Dict = {
   },
   today: {
     taraToday: 'నేటి తారాబలం',
+    taraStep: { past: 'గతం', next: 'తర్వాత' },
     taraNumber: (n: number) => `9 తారల్లో ${n}వది`,
     howCounted: (birth: string, day: string, count: number, n: number, name: string) =>
       `మీ జన్మ నక్షత్రం (${birth}) నుండి నేటి నక్షత్రం (${day}) వరకు లెక్క: ${count}.` +
       (count > 9 ? ` తారలు ప్రతి 9 నక్షత్రాలకు మళ్లీ వస్తాయి, కాబట్టి ${count} అంటే ${n}.` : '') + ` అంటే ${name} తార.`,
     goodFor: 'వీటికి మంచిది',
     goEasy: 'వీటిలో జాగ్రత్త',
-    laterToday: 'రోజులో తరువాత',
-    fromTime: (time: string, name: string) => `${time} నుండి: ${name}`,
     guideTitle: 'తొమ్మిది తారల అర్థం',
     guideIntro: 'మీ జన్మ నక్షత్రం నుండి ఆ రోజు నక్షత్రం వరకు లెక్కించండి; ప్రతి 9 నక్షత్రాలకు చక్రం మళ్లీ మొదలవుతుంది. నేటి తార గుర్తించబడింది.',
     guideCol: { counts: 'లెక్క', tara: 'తార', nature: 'స్వభావం', simple: 'సులభంగా' },
@@ -806,14 +803,13 @@ const kn: Dict = {
   },
   today: {
     taraToday: 'ಇಂದಿನ ತಾರಾಬಲ',
+    taraStep: { past: 'ಹಿಂದಿನದು', next: 'ಮುಂದಿನದು' },
     taraNumber: (n: number) => `9 ತಾರೆಗಳಲ್ಲಿ ${n}ನೇ`,
     howCounted: (birth: string, day: string, count: number, n: number, name: string) =>
       `ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ (${birth}) ದಿಂದ ಇಂದಿನ ನಕ್ಷತ್ರ (${day}) ವರೆಗೆ ಎಣಿಕೆ: ${count}.` +
       (count > 9 ? ` ತಾರೆಗಳು ಪ್ರತಿ 9 ನಕ್ಷತ್ರಗಳಿಗೆ ಮರುಕಳಿಸುತ್ತವೆ, ಆದ್ದರಿಂದ ${count} ಎಂದರೆ ${n}.` : '') + ` ಅಂದರೆ ${name} ತಾರೆ.`,
     goodFor: 'ಇವುಗಳಿಗೆ ಒಳ್ಳೆಯದು',
     goEasy: 'ಇವುಗಳಲ್ಲಿ ಎಚ್ಚರ',
-    laterToday: 'ದಿನದಲ್ಲಿ ಮುಂದೆ',
-    fromTime: (time: string, name: string) => `${time} ರಿಂದ: ${name}`,
     guideTitle: 'ಒಂಬತ್ತು ತಾರೆಗಳ ಅರ್ಥ',
     guideIntro: 'ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ ಆ ದಿನದ ನಕ್ಷತ್ರದವರೆಗೆ ಎಣಿಸಿ; ಪ್ರತಿ 9 ನಕ್ಷತ್ರಗಳಿಗೆ ಚಕ್ರ ಮತ್ತೆ ಆರಂಭವಾಗುತ್ತದೆ. ಇಂದಿನ ತಾರೆಯನ್ನು ಗುರುತಿಸಲಾಗಿದೆ.',
     guideCol: { counts: 'ಎಣಿಕೆ', tara: 'ತಾರೆ', nature: 'ಸ್ವಭಾವ', simple: 'ಸರಳವಾಗಿ' },
@@ -1030,14 +1026,13 @@ const ta: Dict = {
   },
   today: {
     taraToday: 'இன்றைய தாரா பலம்',
+    taraStep: { past: 'முந்தையது', next: 'அடுத்தது' },
     taraNumber: (n: number) => `9 தாரைகளில் ${n}வது`,
     howCounted: (birth: string, day: string, count: number, n: number, name: string) =>
       `உங்கள் ஜன்ம நட்சத்திரம் (${birth}) முதல் இன்றைய நட்சத்திரம் (${day}) வரை எண்ணிக்கை: ${count}.` +
       (count > 9 ? ` தாரைகள் ஒவ்வொரு 9 நட்சத்திரத்துக்கும் மீண்டும் வரும், எனவே ${count} என்பது ${n}.` : '') + ` அதாவது ${name} தாரை.`,
     goodFor: 'இவற்றுக்கு நல்லது',
     goEasy: 'இவற்றில் கவனம்',
-    laterToday: 'நாளின் பின்பகுதியில்',
-    fromTime: (time: string, name: string) => `${time} முதல்: ${name}`,
     guideTitle: 'ஒன்பது தாரைகளின் பொருள்',
     guideIntro: 'உங்கள் ஜன்ம நட்சத்திரத்திலிருந்து அன்றைய நட்சத்திரம் வரை எண்ணுங்கள்; ஒவ்வொரு 9 நட்சத்திரத்துக்கும் சுழற்சி மீண்டும் தொடங்கும். இன்றைய தாரை குறிக்கப்பட்டுள்ளது.',
     guideCol: { counts: 'எண்ணிக்கை', tara: 'தாரை', nature: 'தன்மை', simple: 'எளிமையாக' },

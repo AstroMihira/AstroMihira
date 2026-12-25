@@ -75,7 +75,7 @@ type DasaDict = {
   careLabel: string;
   lordText: Record<string, { focus: string; brings: string; care: string }>;
   duration: (y: number, m: number, d: number) => string;
-  fullTables: string;
+  all: { title: string; lead: string; note: string; age: (from: number, to: number) => string; atBirth: string; failed: string };
   noPeriod: string;
 };
 
@@ -172,7 +172,14 @@ const en: DasaDict = {
     Ketuvu: { focus: "Detachment and inner work", brings: "Research, spiritual practice, technical depth, and letting go of what no longer serves you.", care: "Sudden changes of plan and small misunderstandings; stay flexible." },
   },
   duration: (y, m, d) => [y && `${y} yr`, m && `${m} mo`, d && `${d} d`].filter(Boolean).join(' ') || '0 d',
-  fullTables: 'The full maha dasa and antar dasa tables are on Your Birth Chart.',
+  all: {
+    title: 'All your dasas',
+    lead: 'The full 120-year Vimshottari cycle, from your birth onwards. Open a maha dasa to see its antar dasas, and an antar dasa to see its pratyantaras.',
+    note: '120 years is the length of the dasa cycle. It says nothing about how long a person lives.',
+    age: (a, b) => `Age ${a} to ${b}`,
+    atBirth: 'running at birth',
+    failed: 'The full list could not be loaded. Please refresh the page.',
+  },
   noPeriod: 'No dasa period is running for this date.',
 };
 
@@ -267,7 +274,14 @@ const te: DasaDict = {
     Ketuvu: { focus: "వైరాగ్యం, అంతర్ముఖత", brings: "పరిశోధన, ఆధ్యాత్మిక సాధన, సాంకేతిక లోతు, అవసరం లేనివాటిని వదిలిపెట్టడం.", care: "ప్రణాళికల్లో ఆకస్మిక మార్పులు, చిన్న అపార్థాలు; సర్దుకుపోయే తత్వంతో ఉండండి." },
   },
   duration: (y, m, d) => [y && `${y} సం`, m && `${m} నెల`, d && `${d} రో`].filter(Boolean).join(' ') || '0 రో',
-  fullTables: 'పూర్తి మహాదశ, అంతర్దశ పట్టికలు "మీ జాతకం" పేజీలో ఉన్నాయి.',
+  all: {
+    title: 'మీ దశలన్నీ',
+    lead: 'మీ పుట్టుక నుండి పూర్తి 120 సంవత్సరాల వింశోత్తరి చక్రం. అంతర్దశలు చూడటానికి మహాదశను, ప్రత్యంతర దశలు చూడటానికి అంతర్దశను తెరవండి.',
+    note: '120 సంవత్సరాలు దశా చక్రం పొడవు మాత్రమే. ఇది ఎవరి ఆయుష్షునూ తెలపదు.',
+    age: (a, b) => `వయస్సు ${a} నుండి ${b}`,
+    atBirth: 'పుట్టినప్పుడు నడుస్తున్నది',
+    failed: 'పూర్తి జాబితా తెరవలేకపోయాం. పేజీని రిఫ్రెష్ చేయండి.',
+  },
   noPeriod: 'ఈ తేదీకి నడుస్తున్న దశ లేదు.',
 };
 
@@ -362,7 +376,14 @@ const hi: DasaDict = {
     Ketuvu: { focus: "वैराग्य और आत्मचिंतन", brings: "शोध, आध्यात्मिक साधना, तकनीकी गहराई, और जो काम का नहीं उसे छोड़ना।", care: "योजनाओं में अचानक बदलाव और छोटी गलतफ़हमियाँ; लचीले रहें।" },
   },
   duration: (y, m, d) => [y && `${y} वर्ष`, m && `${m} माह`, d && `${d} दिन`].filter(Boolean).join(' ') || '0 दिन',
-  fullTables: 'पूरी महादशा और अंतर्दशा तालिकाएँ "आपकी जन्म कुंडली" पेज पर हैं।',
+  all: {
+    title: 'आपकी सभी दशाएँ',
+    lead: 'आपके जन्म से आगे का पूरा 120 वर्ष का विंशोत्तरी चक्र। अंतर्दशाएँ देखने के लिए महादशा खोलें, और प्रत्यंतर दशाएँ देखने के लिए अंतर्दशा खोलें।',
+    note: '120 वर्ष केवल दशा चक्र की लंबाई है। यह किसी की आयु नहीं बताता।',
+    age: (a, b) => `आयु ${a} से ${b}`,
+    atBirth: 'जन्म के समय चल रही',
+    failed: 'पूरी सूची नहीं खुल सकी। कृपया पेज रिफ़्रेश करें।',
+  },
   noPeriod: 'इस तारीख के लिए कोई दशा नहीं चल रही।',
 };
 
@@ -457,7 +478,14 @@ const kn: DasaDict = {
     Ketuvu: { focus: "ವೈರಾಗ್ಯ ಮತ್ತು ಅಂತರ್ಮುಖತೆ", brings: "ಸಂಶೋಧನೆ, ಆಧ್ಯಾತ್ಮಿಕ ಸಾಧನೆ, ತಾಂತ್ರಿಕ ಆಳ, ಬೇಡವಾದದ್ದನ್ನು ಬಿಡುವುದು.", care: "ಯೋಜನೆಗಳಲ್ಲಿ ಆಕಸ್ಮಿಕ ಬದಲಾವಣೆ, ಸಣ್ಣ ತಪ್ಪುಗ್ರಹಿಕೆ; ಹೊಂದಿಕೊಳ್ಳುವವರಾಗಿರಿ." },
   },
   duration: (y, m, d) => [y && `${y} ವರ್ಷ`, m && `${m} ತಿಂಗಳು`, d && `${d} ದಿನ`].filter(Boolean).join(' ') || '0 ದಿನ',
-  fullTables: 'ಪೂರ್ಣ ಮಹಾದಶೆ ಮತ್ತು ಅಂತರ್ದಶೆ ಪಟ್ಟಿಗಳು "ನಿಮ್ಮ ಜಾತಕ" ಪುಟದಲ್ಲಿವೆ.',
+  all: {
+    title: 'ನಿಮ್ಮ ಎಲ್ಲಾ ದಶೆಗಳು',
+    lead: 'ನಿಮ್ಮ ಜನನದಿಂದ ಪೂರ್ಣ 120 ವರ್ಷಗಳ ವಿಂಶೋತ್ತರಿ ಚಕ್ರ. ಅಂತರ್ದಶೆಗಳನ್ನು ನೋಡಲು ಮಹಾದಶೆಯನ್ನು, ಪ್ರತ್ಯಂತರ ದಶೆಗಳನ್ನು ನೋಡಲು ಅಂತರ್ದಶೆಯನ್ನು ತೆರೆಯಿರಿ.',
+    note: '120 ವರ್ಷಗಳು ದಶಾ ಚಕ್ರದ ಉದ್ದ ಮಾತ್ರ. ಇದು ಯಾರ ಆಯುಷ್ಯವನ್ನೂ ತಿಳಿಸುವುದಿಲ್ಲ.',
+    age: (a, b) => `ವಯಸ್ಸು ${a} ರಿಂದ ${b}`,
+    atBirth: 'ಜನನದ ಸಮಯದಲ್ಲಿ ನಡೆಯುತ್ತಿತ್ತು',
+    failed: 'ಪೂರ್ಣ ಪಟ್ಟಿಯನ್ನು ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಪುಟವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ.',
+  },
   noPeriod: 'ಈ ದಿನಾಂಕಕ್ಕೆ ನಡೆಯುತ್ತಿರುವ ದಶೆ ಇಲ್ಲ.',
 };
 
@@ -552,7 +580,14 @@ const ta: DasaDict = {
     Ketuvu: { focus: "பற்றின்மையும் அகப்பயணமும்", brings: "ஆராய்ச்சி, ஆன்மிகப் பயிற்சி, தொழில்நுட்ப ஆழம், தேவையில்லாததை விட்டுவிடுதல்.", care: "திட்டங்களில் திடீர் மாற்றம், சிறு தவறான புரிதல்கள்; நெகிழ்வாக இருங்கள்." },
   },
   duration: (y, m, d) => [y && `${y} ஆ`, m && `${m} மா`, d && `${d} நா`].filter(Boolean).join(' ') || '0 நா',
-  fullTables: 'முழு மகா தசை, புக்தி அட்டவணைகள் "உங்கள் ஜாதகம்" பக்கத்தில் உள்ளன.',
+  all: {
+    title: 'உங்கள் எல்லா தசைகளும்',
+    lead: 'உங்கள் பிறப்பிலிருந்து முழு 120 ஆண்டு விம்சோத்தரி சுழற்சி. புக்திகளைப் பார்க்க மகா தசையையும், அந்தரங்களைப் பார்க்க புக்தியையும் திறக்கவும்.',
+    note: '120 ஆண்டுகள் என்பது தசை சுழற்சியின் நீளம் மட்டுமே. இது யாருடைய ஆயுளையும் கூறாது.',
+    age: (a, b) => `வயது ${a} முதல் ${b}`,
+    atBirth: 'பிறப்பின்போது நடந்தது',
+    failed: 'முழுப் பட்டியலைத் திறக்க முடியவில்லை. பக்கத்தைப் புதுப்பிக்கவும்.',
+  },
   noPeriod: 'இந்தத் தேதிக்கு நடப்பு தசை இல்லை.',
 };
 

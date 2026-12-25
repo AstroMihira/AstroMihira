@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 
-import type { ChartApiError, ChartResponse } from './chart-types';
+import type { AllDasasResponse, ChartApiError, ChartResponse } from './chart-types';
 import type { MatchResponse } from './match-types';
 import { optionalEnv } from './env';
 import type { PanchangResponse } from './panchang-types';
@@ -48,6 +48,11 @@ export type EngineResult<T> =
 /** POST /v1/chart. Never logs the request: it is birth data (requirements §10.8). */
 export function engineChart(req: ChartRequest): Promise<EngineResult<ChartResponse>> {
   return enginePost<ChartResponse>('/v1/chart', req, 30_000);
+}
+
+/** POST /v1/dasas (decision D38): every dasa from birth. Never logged. */
+export function engineDasas(req: ChartRequest): Promise<EngineResult<AllDasasResponse>> {
+  return enginePost<AllDasasResponse>('/v1/dasas', req, 30_000);
 }
 
 /** POST /v1/predictions or /v1/predictions/{area} (decision D31). Never logged: it is birth data. */
