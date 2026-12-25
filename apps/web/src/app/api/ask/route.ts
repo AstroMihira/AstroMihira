@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
+import { runningDay } from '@/lib/day-window';
 import { engineMuhurtam, enginePanchang, engineToday } from '@/lib/engine';
 import {
   GOOD_ACTIVITY, GOOD_ASK_DAYS, goodFacts, isGoodTool, NEEDS_BIRTH, panchangFacts, personFacts, TOOLS, type Facts,
@@ -67,11 +68,13 @@ export async function POST(req: Request) {
     return reply({ facts: goodFacts(tool, good.data), place });
   }
 
-  const res = await engineToday({
-    birth: birthIn,
-    day,
-    place: { zone: city.tz, lat: city.lat, lon: city.lon },
-  });
+  const readDay = (on: string) => engineToday({ birth: birthIn, day: on, place: { zone: city.tz, lat: city.lat, lon: city.lon } });
+  let res = await readDay(day);
+  if (res.ok && tool === 'day_for_me') {
+    // Between midnight and sunrise the day before is still running, as on Your Day Today.
+    const running = runningDay(res.data.panchang, Date.now());
+    if (running !== day) res = await readDay(running);
+  }
   if (!res.ok) return NextResponse.json(res.error, { status: res.status });
   const facts = personFacts(tool as 'house_facing' | 'my_basics' | 'day_for_me', res.data);
   if (!facts) return fail(503, 'engine_old', 'The engine needs a restart to answer this question.');

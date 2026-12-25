@@ -1,6 +1,15 @@
 import type { Panchang } from './panchang-types';
 import type { DayReading, DayWindow, Quality, Verdict } from './today-types';
 
+/**
+ * The panchangam day running at `now`, judged from the panchangam `p` of a day next to it. A day runs from
+ * sunrise to sunrise, so after midnight it is still the day before.
+ */
+export function runningDay(p: Pick<Panchang, 'date' | 'sun'>, now: number): string {
+  const step = now < Date.parse(p.sun.sunrise) ? -1 : now >= Date.parse(p.sun.next_sunrise) ? 1 : 0;
+  return new Date(Date.parse(`${p.date}T00:00:00Z`) + step * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** The part of the day running at `now`; undefined when `now` is outside this panchangam day. */
 export function windowNow(r: DayReading, now: number): DayWindow | undefined {
   return r.windows.find((w) => Date.parse(w.start) <= now && now < Date.parse(w.end));
