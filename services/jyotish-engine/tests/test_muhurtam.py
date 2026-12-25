@@ -240,6 +240,19 @@ def test_together_names_who_a_day_fails_for(person: dict, person_b: dict) -> Non
             assert code in d["failed"] and set(who) <= {0, 1}
 
 
+def test_left_out_day_lists_who_it_suits_alone(person: dict, person_b: dict) -> None:
+    """The amber days of the calendar (D41): exactly the people whose own search has that day, with the same hours."""
+    start = dt.date(2026, 12, 18)
+    both = mu.find_days(mu.PERSONAL, VIJAYAWADA, start, 60, [person, person_b])
+    alone = [{d["date"]: [(w["start"], w["end"]) for w in d["windows"]] for d in mu.find_days(mu.PERSONAL, VIJAYAWADA, start, 60, p)["suitable"]}
+             for p in (person, person_b)]
+    for d in both["not_suitable"]:
+        got = {g["person"]: [(h["start"], h["end"]) for h in g["hours"]] for g in d.get("good_for", [])}
+        assert got == {i: a[d["date"]] for i, a in enumerate(alone) if d["date"] in a}
+    assert any("good_for" in d for d in both["not_suitable"]) and any("good_for" not in d for d in both["not_suitable"])
+    assert all("good_for" not in d for d in mu.find_days(mu.PERSONAL, VIJAYAWADA, start, 60, person)["not_suitable"])
+
+
 def test_one_person_list_matches_one_person(person: dict) -> None:
     start = dt.date(2026, 12, 18)
     assert mu.find_days(mu.PERSONAL, VIJAYAWADA, start, 20, [person]) == mu.find_days(mu.PERSONAL, VIJAYAWADA, start, 20, person)

@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, type FormEvent } from 'react';
 
 import { postJson } from '@/lib/account-client';
+import { DeclarationCheck } from '@/components/Declaration';
+import { DECLARATION } from '@/lib/i18n/ui-declaration';
 import { useI18n } from '@/lib/i18n/client';
 import { LEGAL } from '@/lib/i18n/ui-legal';
 import { LOGIN } from '@/lib/i18n/ui-login';
@@ -112,6 +114,7 @@ export function SignupForm({ devInbox, mode = 'username' }: { devInbox: boolean;
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [consent, setConsent] = useState(false);
+  const [declared, setDeclared] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState('');
@@ -121,8 +124,9 @@ export function SignupForm({ devInbox, mode = 'username' }: { devInbox: boolean;
     setError('');
     if (password.length < 10) return setError('Use at least 10 characters for the password.');
     if (!consent) return setError('Please agree to how we keep your details.');
+    if (!declared) return setError(DECLARATION[locale].needed);
     setBusy(true);
-    const res = await postJson('/api/auth/signup', { email, username, password, consent: true });
+    const res = await postJson('/api/auth/signup', { email, username, password, consent: true, declaration: true });
     setBusy(false);
     if (!res.ok) return setError(res.data.message ?? 'Something went wrong.');
     if (mode === 'username') {
@@ -147,6 +151,7 @@ export function SignupForm({ devInbox, mode = 'username' }: { devInbox: boolean;
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>{a.signup.consent} <Link href="/privacy">{t.privacy}</Link></span>
       </label>
+      <DeclarationCheck checked={declared} onChange={setDeclared} />
       <p className="hint">{before}<Link href="/terms">{t.terms}</Link>{after}</p>
       {error && <p className="error" role="alert">{error}</p>}
       <button type="submit" className="cta wide" disabled={busy}>{busy ? a.working : a.signup.button}</button>

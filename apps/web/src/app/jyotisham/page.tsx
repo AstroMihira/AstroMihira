@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { getDict } from '@/lib/i18n/server';
 import { JYOTISHAM } from '@/lib/i18n/ui-jyotisham';
+import { SIDDHANTA } from '@/lib/i18n/ui-siddhanta';
 import { ROUTES } from '@/lib/routes';
 
 /** Where each "How to use this site" step leads, in the order of JYOTISHAM[locale].steps. */
@@ -17,11 +18,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** "What is Jyotisham?": a short guide to Jyotisham and to this site (owner request 2026-12-22). */
 export default async function Page() {
-  const j = JYOTISHAM[(await getDict()).locale];
+  const { locale } = await getDict();
+  const j = JYOTISHAM[locale];
+  const s = SIDDHANTA[locale];
   return (
     <article className="jyotisham-guide">
       <h1>{j.title}</h1>
       {j.intro.map((p, i) => <p key={i} className={i === 0 ? 'lead' : undefined}>{p}</p>)}
+
+      <section id="siddhanta">
+        <h2>{s.name}</h2>
+        <p>{s.line} {s.why}</p>
+        <p>{s.differ}</p>
+      </section>
 
       <section>
         <h2>{j.ideasTitle}</h2>

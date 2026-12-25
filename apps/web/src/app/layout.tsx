@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { AccountMenu } from '@/components/AccountMenu';
+import { DeclarationGate } from '@/components/Declaration';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { Logo } from '@/components/Logo';
 import { NavLinks } from '@/components/NavLinks';
@@ -12,6 +13,7 @@ import { dict } from '@/lib/i18n';
 import { I18nProvider } from '@/lib/i18n/client';
 import { getDict } from '@/lib/i18n/server';
 import type { Profile } from '@/lib/profile-types';
+import { hasAcceptedDeclaration } from '@/lib/server/accounts';
 import { listProfiles } from '@/lib/server/profiles';
 import { getSettings } from '@/lib/server/settings';
 import { SettingsProvider } from '@/lib/settings-client';
@@ -32,6 +34,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const profiles: Profile[] = user ? await listProfiles(user.id) : [];
   // Settings are display-only: if they cannot be read (e.g. migration 003 not run yet), use the defaults.
   const saved = user ? await getSettings(user.id).catch(() => null) : null;
+  // Accounts made before the declaration (D40) are asked once. A failed check never blocks the site.
+  const needsDeclaration = user ? !(await hasAcceptedDeclaration(user.id).catch(() => true)) : false;
   return (
     <html lang={locale} className={fontVars} data-text-size={saved?.textSize ?? 'normal'}>
       <body>
@@ -51,7 +55,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <NavLinks />
               </div>
             </header>
-            <main>{children}</main>
+            <main><DeclarationGate needed={needsDeclaration}>{children}</DeclarationGate></main>
             <SiteFooter signedIn={!!user} />
             <PrivacyBanner />
           </div>

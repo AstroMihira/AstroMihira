@@ -2,12 +2,15 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 
 import { EMPTY_TIME, localToday, PlaceSearch, TimeFields, timeTo24h, type PlaceHit, type TimeValue } from '@/components/BirthFields';
+import { GoodCalendar, LeftOutDay, type DayKind } from '@/components/GoodCalendar';
+import { readBirth, type Birth } from '@/components/TodayView';
 import { from24h, postJson, profilePlace, useAccount } from '@/lib/account-client';
 import { useI18n } from '@/lib/i18n/client';
 import { ASK } from '@/lib/i18n/ui-ask';
+import { CALENDAR } from '@/lib/i18n/ui-calendar';
 import { GOOD } from '@/lib/i18n/ui-good';
 import { TOGETHER } from '@/lib/i18n/ui-together';
 import type { TogetherDay, TogetherPayload } from '@/lib/muhurtam-types';
@@ -20,10 +23,15 @@ const MAX_PEOPLE = 4;
 /** Kept in this browser only, like the match form. */
 const STORAGE_KEY = 'grahavaani:together';
 
-type Person = { key: number; name: string; date: string; time: TimeValue; place: PlaceHit | null; fold?: 0 | 1 };
+type Person = { key: number; name: string; date: string; time: TimeValue; place: PlaceHit | null; fold?: 0 | 1; savedId?: string };
 
 let nextKey = 1;
 const blank = (): Person => ({ key: nextKey++, name: '', date: '', time: EMPTY_TIME, place: null });
+
+const fromProfile = (p: Profile): Omit<Person, 'key'> =>
+  ({ name: p.name, date: p.date, time: from24h(p.time), place: profilePlace(p), fold: p.fold ?? undefined, savedId: p.id });
+const fromBirth = (b: Birth): Omit<Person, 'key'> =>
+  ({ name: b.name ?? '', date: b.date, time: from24h(b.time), place: b.place, fold: b.fold ?? undefined });
 
 /** Tabs shared by the one-person and the together pages. */
 export function GoodDaysTabs({ current }: { current: 'one' | 'many' }) {
@@ -43,6 +51,8 @@ export function GoodTogetherView() {
   const g = GOOD[locale];
   const x = TOGETHER[locale];
   const { settings, ready } = useSettings();
+  const { profiles, active } = useAccount();
+  const { clock } = useClock();
   const [people, setPeople] = useState<Person[]>(() => [blank(), blank()]);
   const [city, setCity] = useState<PlaceHit | null>(null);
   const [days, setDays] = useState(60);
@@ -50,9 +60,34 @@ export function GoodTogetherView() {
   const [data, setData] = useState<TogetherPayload | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [needSpouse, setNeedSpouse] = useState(false);
+  /** Set by the button's own search: the results are below the form, so go to them once. */
+  const jump = useRef(false);
+  const results = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!data || !jump.current) return;
+    jump.current = false;
+    results.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [data]);
 
   useEffect(() => {
     if (!ready) return;
+    // "Find days good for both of us" (D41): me and my spouse, searched straight away when both are saved.
+    if (new URLSearchParams(window.location.search).get('with') === 'spouse') {
+      const spouse = profiles.find((p) => p.relation === 'spouse');
+      const mine = profiles.find((p) => p.relation === 'self') ?? [active, ...profiles].find((p) => p && p.id !== spouse?.id);
+      const guest = profiles.length ? null : readBirth();
+      const me = mine ? fromProfile(mine) : guest && typeof guest === 'object' ? fromBirth(guest) : blank();
+      const two = [{ ...me, key: nextKey++ }, spouse ? { ...fromProfile(spouse), key: nextKey++ } : blank()];
+      setPeople(two);
+      if (settings.homePlace) setCity(settings.homePlace);
+      if (mine && spouse) {
+        jump.current = true;
+        void search(two, settings.homePlace ?? null);
+      } else setNeedSpouse(!spouse);
+      return;
+    }
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as { people?: Omit<Person, 'key'>[]; cityId?: never } | null;
       if (saved?.people && saved.people.length >= 2) setPeople(saved.people.slice(0, MAX_PEOPLE).map((p) => ({ ...p, key: nextKey++ })));
@@ -67,8 +102,13 @@ export function GoodTogetherView() {
     setPeople((all) => all.map((q, j) => (j === i ? p : q)));
   }
 
-  async function find(e: FormEvent) {
+  function find(e: FormEvent) {
     e.preventDefault();
+    void search(people, city);
+  }
+
+  async function search(people: Person[], city: PlaceHit | null) {
+    const label = (i: number) => people[i]?.name.trim() || x.person(i + 1);
     setError('');
     const births = [];
     for (const [i, p] of people.entries()) {
@@ -76,6 +116,7 @@ export function GoodTogetherView() {
       if (!p.date || !p.place || !t.ok) { setError(x.incomplete(label(i))); return; }
       births.push({ date: p.date, time: t.value, placeId: p.place.id, ...(p.fold != null ? { fold: p.fold } : {}) });
     }
+    setNeedSpouse(false);
     const where = city ?? people[0].place!;
     if (!city) setCity(where);
     try {
@@ -105,6 +146,7 @@ export function GoodTogetherView() {
       <div className="notice"><p>{x.rule}</p></div>
 
       <form className="together-form" onSubmit={find}>
+        {needSpouse && <p className="notice" role="status">{CALENDAR[locale].needSpouse}</p>}
         <div className="together-people">
           {people.map((p, i) => (
             <PersonFields key={p.key} title={x.person(i + 1)} value={p} onChange={(v) => update(i, v)}
@@ -131,11 +173,35 @@ export function GoodTogetherView() {
       {error && <p className="error" role="alert">{error}</p>}
 
       {r && (
-        <div className={loading ? 'dim' : undefined} aria-busy={loading}>
+        <div ref={results} className={`together-results${loading ? ' dim' : ''}`} aria-busy={loading}>
           <div className="notice"><p>{x.note}</p></div>
           <p className="small muted">
             {r.people.map((pp, i) => <span key={i} className="together-star">{x.starOf(label(i), pp.birth_star, pp.birth_rasi)}</span>)}
           </p>
+          <GoodCalendar many
+            kinds={new Map<string, DayKind>([
+              ...r.suitable.map((d) => [d.date, 'good'] as const),
+              ...r.not_suitable.map((d) => [d.date, d.good_for?.length ? 'some' : 'bad'] as const),
+            ])}
+            detail={(date) => {
+              const day = r.suitable.find((d) => d.date === date);
+              if (day) return <ul className="good-list"><DayCard day={day} title={longDate(date)} label={label} /></ul>;
+              const out = r.not_suitable.find((d) => d.date === date);
+              if (!out) return null;
+              const each = out.good_for ?? [];
+              return (
+                <LeftOutDay date={date} kind={each.length ? 'some' : 'bad'} many reasons={reasonKeys(out).map((k) => reasonText(k, g, x, label))}>
+                  {each.length === r.people.length && <p>{CALENDAR[locale].apart}</p>}
+                  {each.map((p) => (
+                    <p key={p.person}>
+                      {each.length === r.people.length ? label(p.person) : CALENDAR[locale].goodFor(label(p.person))}:{' '}
+                      <b>{p.hours.map((h) => `${clock(h.start, date)} – ${clock(h.end, date)}`).join(', ')}</b>
+                    </p>
+                  ))}
+                </LeftOutDay>
+              );
+            }}
+          />
           <div className="good-summary">
             <h2>{r.suitable.length ? g.found(r.suitable.length, r.days) : g.none}</h2>
             {r.suitable.length > 1 && (
@@ -170,15 +236,15 @@ function PersonFields({ title, value, onChange, onRemove }: {
   const { locale, a } = useI18n();
   const x = TOGETHER[locale];
   const { me, profiles } = useAccount();
-  const [picked, setPicked] = useState('');
+  const [picked, setPicked] = useState(() => (profiles.some((p) => p.id === value.savedId) ? value.savedId! : ''));
   const [fills, setFills] = useState(0);
-  const set = (patch: Partial<Person>) => { setPicked(''); onChange({ ...value, ...patch, fold: undefined }); };
+  const set = (patch: Partial<Person>) => { setPicked(''); onChange({ ...value, ...patch, fold: undefined, savedId: undefined }); };
   function fill(id: string) {
     setPicked(id);
     const p = profiles.find((q) => q.id === id);
     if (!p) return;
     setFills((n) => n + 1);
-    onChange({ ...value, name: p.name, date: p.date, time: from24h(p.time), place: profilePlace(p), fold: p.fold ?? undefined });
+    onChange({ ...value, ...fromProfile(p) });
   }
   return (
     <fieldset className="person">
@@ -294,32 +360,39 @@ function DayCard({ day, title, label }: { day: TogetherDay; title: string; label
   );
 }
 
+type LeftOutEntry = TogetherPayload['response']['not_suitable'][number];
+
+/** One key per reason, and for person checks one per reason and person: "tarabalam|1". */
+function reasonKeys(d: LeftOutEntry): string[] {
+  const lines = new Set<string>();
+  for (const f of d.failed) {
+    const code = f in GOOD.en.reasons ? f : 'other';
+    const who = d.people?.[f];
+    if (who?.length) for (const i of who) lines.add(`${code}|${i}`);
+    else lines.add(code);
+  }
+  return [...lines];
+}
+
+function reasonText(key: string, g: (typeof GOOD)['en'], x: (typeof TOGETHER)['en'], label: (i: number) => string): string {
+  const [code, who] = key.split('|');
+  return who != null ? x.failedFor(g.reasons[code], label(Number(who))) : g.reasons[code];
+}
+
 function LeftOut({ list, label }: { list: TogetherPayload['response']['not_suitable']; label: (i: number) => string }) {
   const { locale } = useI18n();
   const g = GOOD[locale];
   const x = TOGETHER[locale];
   if (!list.length) return null;
-  // One line per reason, and for person checks one line per reason and person.
   const count = new Map<string, number>();
-  for (const d of list) {
-    const lines = new Set<string>();
-    for (const f of d.failed) {
-      const code = f in g.reasons ? f : 'other';
-      const who = d.people?.[f];
-      if (who?.length) for (const i of who) lines.add(`${code}|${i}`);
-      else lines.add(code);
-    }
-    for (const l of lines) count.set(l, (count.get(l) ?? 0) + 1);
-  }
+  for (const d of list) for (const k of reasonKeys(d)) count.set(k, (count.get(k) ?? 0) + 1);
   return (
     <section>
       <h2>{g.leftOut}</h2>
       <ul className="checks">
-        {[...count.entries()].sort((a, b) => b[1] - a[1]).map(([key, n]) => {
-          const [code, who] = key.split('|');
-          const text = who != null ? x.failedFor(g.reasons[code], label(Number(who))) : g.reasons[code];
-          return <li key={key} className="neutral">{text}: {n}</li>;
-        })}
+        {[...count.entries()].sort((a, b) => b[1] - a[1]).map(([key, n]) => (
+          <li key={key} className="neutral">{reasonText(key, g, x, label)}: {n}</li>
+        ))}
       </ul>
     </section>
   );

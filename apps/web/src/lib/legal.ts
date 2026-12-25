@@ -3,7 +3,7 @@
  * Keep the Privacy Policy true to the code. When it changes, update LEGAL_UPDATED here and
  * POLICY_VERSION in lib/server/accounts.ts, which is stored with each new sign-up's consent.
  */
-export const LEGAL_UPDATED = '2026-12-19';
+export const LEGAL_UPDATED = '2026-12-25';
 
 /** A string is a paragraph; an array is a bullet list. */
 export type LegalSection = { id: string; title: string; body: (string | string[])[] };
@@ -20,7 +20,7 @@ export const PRIVACY: LegalSection[] = [
       'Your email address, your username and a scrambled (hashed) form of your password. We cannot see the password itself.',
       'The profiles you save: name, relation, gender, and the date, time and place of birth.',
       'Your settings, such as home city, time zone, clock format and panchangam style.',
-      'A record of when you agreed to this policy, and your current sign-ins, which last up to 30 days.',
+      'A record of when you agreed to this policy and accepted our declaration about readings, and your current sign-ins, which last up to 30 days.',
     ],
     'Profiles and settings are encrypted before they are stored.',
   ] },
@@ -74,6 +74,7 @@ export const PRIVACY: LegalSection[] = [
 export const TERMS: LegalSection[] = [
   { id: 'agree', title: 'Agreeing to these terms', body: [
     'By using Astromihira you accept these terms. If you do not agree with them, please do not use the site.',
+    'If you have an account, we also ask you to accept a short declaration: readings are for guidance only, and your decisions are your own responsibility. We keep the date and the version you accepted.',
   ] },
   { id: 'what', title: 'What Astromihira is', body: [
     'Astromihira shows a daily panchangam and Jyotisham readings worked out by the Andhra Parashari method. It is offered for guidance and cultural interest.',

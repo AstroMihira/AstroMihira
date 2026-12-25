@@ -42,7 +42,11 @@ export type TogetherResponse = {
   days: number;
   suitable: TogetherDay[];
   /** ``people`` names, for each failed person check, which people (0-based) it failed for. */
-  not_suitable: { date: string; failed: string[]; people?: Record<string, number[]> }[];
+  not_suitable: {
+    date: string; failed: string[]; people?: Record<string, number[]>;
+    /** Who would have good hours on their own that day (D41); absent when nobody, or from an older engine. */
+    good_for?: { person: number; hours: { start: string; end: string }[] }[];
+  }[];
   eclipses: MuhurtamResponse['eclipses'];
 };
 export type TogetherPayload = { place: { id: number; label: string }; response: TogetherResponse };

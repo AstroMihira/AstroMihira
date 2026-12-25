@@ -647,6 +647,33 @@ select, input, textarea { max-width: 100%; }
 .good-day ul { margin: 0; padding-left: 1.1rem; }
 .good-day .badge.good { background: var(--good); }
 .good-days .dim { opacity: 0.55; }
+.good-day.some { border-left-color: var(--warn); }
+.good-day.bad { border-left-color: var(--bad); }
+.both-of-us { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
+.both-of-us a { text-decoration: none; }
+/* Colour calendar (D41) */
+.together-results { scroll-margin-top: 9rem; }
+.good-cal { margin-bottom: 1.5rem; }
+.good-cal h2 { margin-bottom: 0.2rem; }
+.cal-legend { list-style: none; margin: 0.5rem 0 0.9rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+.cal-key { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid; border-radius: 4px; font-weight: 700; }
+.cal-body { display: grid; grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); gap: 1rem 1.5rem; align-items: start; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.cal-head h3 { margin: 0; font-size: 1.1rem; }
+.cal-head .pill { cursor: pointer; font: inherit; font-size: 1.2rem; line-height: 1; min-width: 2.75rem; min-height: 2.5rem; }
+.cal-head .pill:disabled { opacity: 0.35; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+.cal-wd { text-align: center; font-size: 0.78rem; color: var(--muted); overflow: hidden; }
+.cal-day { display: grid; place-items: center; align-content: center; min-height: 3rem; padding: 0; border: 1px solid; border-radius: var(--r-sm); font: inherit; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.cal-day.off { border-color: transparent; color: var(--muted); opacity: 0.5; font-weight: 400; }
+button.cal-day { cursor: pointer; }
+.cal-mark { font-size: 0.85rem; }
+:is(.cal-day, .cal-key).good { background: #cfead6; border-color: var(--good); color: var(--good-ink); }
+:is(.cal-day, .cal-key).some { background: #ffe7a3; border-color: var(--warn); color: var(--warn-ink); }
+:is(.cal-day, .cal-key).bad { background: #f9d3c9; border-color: #d98a78; color: var(--bad-ink); }
+.cal-day[aria-pressed='true'] { outline: 3px solid var(--fg); outline-offset: -1px; }
+.cal-detail .good-list { margin: 0; }
+@media (max-width: 760px) { .cal-body { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Today page alerts ---------- */
 .alerts-panel { border: 1px solid var(--line); border-radius: var(--r-md); padding: 0.75rem 1rem; background: var(--glass); }
@@ -791,6 +818,7 @@ table, .time-chip, .timeline .ticks, .score-ring span, .pd-row, .good-day b, .wi
 .legal h2 { margin-top: 2rem; }
 .legal .panel h2 { margin-top: 0; }
 .legal section { scroll-margin-top: 8rem; }
+#siddhanta { scroll-margin-top: 11rem; }
 .legal ul { padding-left: 1.25rem; }
 .legal li + li { margin-top: 0.35rem; }
 
@@ -802,6 +830,11 @@ table, .time-chip, .timeline .ticks, .score-ring span, .pd-row, .good-day b, .wi
 .privacy-banner p { margin: 0; flex: 1; font-size: 0.92rem; }
 .privacy-banner .cta { flex: none; }
 @media (max-width: 560px) { .privacy-banner { flex-direction: column; align-items: stretch; bottom: 0.5rem; } }
+
+/* The one-time declaration (D40) */
+.declaration { max-width: 40rem; margin: 1.5rem auto; }
+.declaration h1 { font-size: 1.6rem; margin-top: 0; }
+.declaration .button-row { margin-top: 1rem; align-items: center; }
 
 /* Predictions (D31) */
 /* Each cell is as tall as its card; .fitted (set once measured) packs the next card under the shortest column. */

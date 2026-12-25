@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 
 import { localToday, PlaceSearch, type PlaceHit } from '@/components/BirthFields';
+import { GoodCalendar, LeftOutDay, type DayKind } from '@/components/GoodCalendar';
 import { BirthForm } from '@/components/BirthForm';
 import { SampleChart } from '@/components/SampleChart';
 import { fmtClock, ProfileSwitcher } from '@/components/ProfilesManager';
@@ -13,6 +14,7 @@ import type { StoredChart } from '@/lib/chart-types';
 import { fmtDate } from '@/lib/glossary';
 import { useI18n } from '@/lib/i18n/client';
 import { ASK } from '@/lib/i18n/ui-ask';
+import { CALENDAR } from '@/lib/i18n/ui-calendar';
 import { GOOD, type ActivityKey } from '@/lib/i18n/ui-good';
 import { ACTIVITIES, type Activity, type GoodDay, type GoodDaysPayload } from '@/lib/muhurtam-types';
 import { ROUTES } from '@/lib/routes';
@@ -136,6 +138,11 @@ export function GoodDaysView() {
         </div>
       )}
 
+      <div className="both-of-us">
+        <Link className="pill primary" href="/good-days/together?with=spouse">{CALENDAR[locale].both}</Link>
+        <span className="small muted">{CALENDAR[locale].bothHint}</span>
+      </div>
+
       <div className="good-controls">
         <label>
           <span>{g.forLabel}</span>
@@ -164,6 +171,15 @@ export function GoodDaysView() {
 
       {r && (
         <div className={loading ? 'dim' : undefined} aria-busy={loading}>
+          <GoodCalendar
+            kinds={new Map<string, DayKind>([...r.suitable.map((d) => [d.date, 'good'] as const), ...r.not_suitable.map((d) => [d.date, 'bad'] as const)])}
+            detail={(date) => {
+              const day = r.suitable.find((d) => d.date === date);
+              if (day) return <ul className="good-list"><DayCard day={day} title={longDate(date)} /></ul>;
+              const out = r.not_suitable.find((d) => d.date === date);
+              return <LeftOutDay date={date} kind="bad" reasons={[...new Set((out?.failed ?? []).map((f) => g.reasons[f] ?? g.reasons.other))]} />;
+            }}
+          />
           <div className="good-summary">
             <h2>{r.suitable.length ? g.found(r.suitable.length, r.days) : g.none}</h2>
             {r.suitable.length > 1 && (
