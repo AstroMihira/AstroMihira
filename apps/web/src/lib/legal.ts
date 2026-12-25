@@ -1,26 +1,31 @@
 /**
- * The Terms and the Privacy Policy (English; ui-legal.ts has the short version in every language).
+ * The Terms and the Privacy Policy in English, which applies if a translation differs. The full
+ * translations are in lib/legal-text/ and must keep the same sections; ui-legal.ts has the short version.
  * Keep the Privacy Policy true to the code. When it changes, update LEGAL_UPDATED here and
  * POLICY_VERSION in lib/server/accounts.ts, which is stored with each new sign-up's consent.
  */
+import { GRIEVANCE_OFFICER, PUBLIC_EMAIL } from '@/lib/contact-email';
+
 export const LEGAL_UPDATED = '2026-12-25';
 
 /** A string is a paragraph; an array is a bullet list. */
 export type LegalSection = { id: string; title: string; body: (string | string[])[] };
+export type LegalText = { privacy: LegalSection[]; terms: LegalSection[] };
 
 export const PRIVACY: LegalSection[] = [
   { id: 'who', title: 'Who this covers', body: [
     'This policy explains what Astromihira ("we") does with personal information when you use this website. If anything here is unclear, write to us through the Contact page.',
+    `For questions or complaints about your information, contact our Grievance Officer: ${GRIEVANCE_OFFICER}, Astromihira, ${PUBLIC_EMAIL}. We aim to settle every complaint within one month.`,
   ] },
   { id: 'without-account', title: 'Using the site without an account', body: [
-    'You can read the panchangam and get every reading without signing up. When you enter birth details, they are sent to our server to work out the reading and are not saved there. They stay in your browser tab and are gone when you close it.',
+    'You can read the panchangam and get every reading without signing up. When you enter birth details, they are sent to our server to work out the reading and are not saved there. They stay in your browser tab and are gone when you close it or sign out.',
   ] },
   { id: 'account', title: 'What we keep if you create an account', body: [
     [
       'Your email address, your username and a scrambled (hashed) form of your password. We cannot see the password itself.',
       'The profiles you save: name, relation, gender, and the date, time and place of birth.',
       'Your settings, such as home city, time zone, clock format and panchangam style.',
-      'A record of when you agreed to this policy and accepted our declaration about readings, and your current sign-ins, which last up to 30 days.',
+      'A record of when you agreed to this policy and accepted our declaration about readings and confirmed that you are 18 or over, and your current sign-ins, which last up to 30 days.',
     ],
     'Profiles and settings are encrypted before they are stored.',
   ] },
@@ -50,6 +55,7 @@ export const PRIVACY: LegalSection[] = [
       'Neon hosts the database.',
       'Render hosts the calculation service, which receives birth details to compute a reading and does not store them.',
       'Resend would deliver our emails if we turn email on.',
+      'Google (Gmail) holds the emails you send to our address.',
     ],
     'Their servers may be outside India, including in Singapore. We may also share information when the law requires it.',
   ] },
@@ -58,10 +64,10 @@ export const PRIVACY: LegalSection[] = [
   ] },
   { id: 'choices', title: 'Your choices and rights', body: [
     'On the Account page you can download everything in your account, change your password, or delete the account. You can edit or delete profiles at any time.',
-    'You can also ask us to show, correct or erase your information, withdraw your consent, or raise a complaint: use the Contact page and choose "Help with my account". If you are in India and our answer does not settle it, you may take the complaint to the Data Protection Board of India.',
+    'You can also ask us to show, correct or erase your information, withdraw your consent, or raise a complaint: email us at the address above, or use the Contact page and choose "Help with my account". If you are in India and our answer does not settle it, you may take the complaint to the Data Protection Board of India.',
   ] },
   { id: 'others', title: 'Other people’s details and children', body: [
-    'Save someone else’s birth details only with their permission. Save a child’s details only if you are their parent or guardian. Accounts are for people aged 18 or over, and Marriage Match is only for adults.',
+    'Enter or save someone else’s birth details only with their permission. Enter or save a child’s details only if you are their parent or guardian. Accounts are for people aged 18 or over, and Marriage Match is only for adults.',
   ] },
   { id: 'security', title: 'Security', body: [
     'We use encrypted connections, encrypted storage for birth details, hashed passwords and limits on repeated attempts. No website can promise perfect security. If a breach affects you, we will tell you and the authorities as the law requires.',
@@ -73,7 +79,7 @@ export const PRIVACY: LegalSection[] = [
 
 export const TERMS: LegalSection[] = [
   { id: 'agree', title: 'Agreeing to these terms', body: [
-    'By using Astromihira you accept these terms. If you do not agree with them, please do not use the site.',
+    'By using Astromihira, with or without an account, you accept these terms. If you do not agree with them, please do not use the site. If you are under 18, use it only with a parent or guardian.',
     'If you have an account, we also ask you to accept a short declaration: readings are for guidance only, and your decisions are your own responsibility. We keep the date and the version you accepted.',
   ] },
   { id: 'what', title: 'What Astromihira is', body: [
@@ -113,6 +119,6 @@ export const TERMS: LegalSection[] = [
     'The site is provided as it is, without guarantees. As far as the law allows, we are not responsible for losses that come from relying on a reading or from the site being unavailable. Nothing here removes rights that the law gives you.',
   ] },
   { id: 'law', title: 'Law and changes', body: [
-    'These terms follow the laws of India. If we change them, we will update this page and the date at the top. Using the site after that means you accept the new terms.',
+    'These terms follow the laws of India, and the courts of India decide any dispute. Please write to us first, so that we can try to put things right. If we change them, we will update this page and the date at the top. Using the site after that means you accept the new terms.',
   ] },
 ];

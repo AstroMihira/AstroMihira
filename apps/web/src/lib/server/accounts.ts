@@ -6,13 +6,16 @@ import { appUrl, sendMail } from './mail';
 import { endAllSessions, startSession } from './session';
 
 /** Version of the privacy terms a user agrees to at sign-up; bump it when /privacy changes. */
-export const POLICY_VERSION = '2026-12-25';
+export const POLICY_VERSION = '2026-12-25.2';
 
 /**
  * Version of the declaration (lib/i18n/ui-declaration.ts, D40), kept in the same consents table.
  * Bump the date when its meaning changes: every account is then asked once more.
  */
 export const DECLARATION_VERSION = 'declaration-2026-12-25';
+
+/** The "I am 18 or older" tick (D43), its own record beside the declaration. */
+export const AGE_VERSION = 'age-18-2026-12-25';
 
 type UserRow = {
   id: string; email: string | null; username: string | null; password_hash: string; email_verified_at: Date | null; created_at: Date;
@@ -33,15 +36,22 @@ export function listConsents(userId: string): Promise<{ policy_version: string; 
   return many('SELECT policy_version, accepted_at FROM consents WHERE user_id = $1 ORDER BY accepted_at', [userId]);
 }
 
-/** Whether the user has accepted the current declaration. */
-export async function hasAcceptedDeclaration(userId: string): Promise<boolean> {
-  return !!await one('SELECT 1 AS yes FROM consents WHERE user_id = $1 AND policy_version = $2 LIMIT 1', [userId, DECLARATION_VERSION]);
+/** What an account still has to confirm: the current declaration (D40) and the age of 18 (D43). */
+export type Pending = { declaration: boolean; age: boolean };
+
+export async function pendingConfirmations(userId: string): Promise<Pending> {
+  const rows = await many<{ policy_version: string }>(
+    'SELECT policy_version FROM consents WHERE user_id = $1 AND policy_version IN ($2, $3)', [userId, DECLARATION_VERSION, AGE_VERSION]);
+  const has = (v: string) => rows.some((r) => r.policy_version === v);
+  return { declaration: !has(DECLARATION_VERSION), age: !has(AGE_VERSION) };
 }
 
-/** Records the acceptance with the time; the first one is kept. */
-export async function acceptDeclaration(userId: string): Promise<void> {
-  if (await hasAcceptedDeclaration(userId)) return;
-  await run('INSERT INTO consents (id, user_id, policy_version) VALUES ($1, $2, $3)', [newId(), userId, DECLARATION_VERSION]);
+/** Records what was ticked, with the time; the first record of each is kept. */
+export async function confirm(userId: string, ticked: Partial<Pending>): Promise<void> {
+  const pending = await pendingConfirmations(userId);
+  for (const [due, version] of [[ticked.declaration && pending.declaration, DECLARATION_VERSION], [ticked.age && pending.age, AGE_VERSION]] as const) {
+    if (due) await run('INSERT INTO consents (id, user_id, policy_version) VALUES ($1, $2, $3)', [newId(), userId, version]);
+  }
 }
 
 /** A new single-use link token; older unused ones of the same kind stop working. */
@@ -113,10 +123,10 @@ async function createAccount(email: string, chosen: string | undefined, hash: st
         'INSERT INTO users (id, username, email, password_hash) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING id',
         [id, username, mail, hash], c,
       );
-      // Two separate ticks on the form, so two records: the privacy terms and the declaration.
+      // Three separate ticks on the form, so three records: the privacy terms, the declaration and the age.
       if (row) {
-        await run('INSERT INTO consents (id, user_id, policy_version) VALUES ($1, $2, $3), ($4, $2, $5)',
-          [newId(), id, POLICY_VERSION, newId(), DECLARATION_VERSION], c);
+        await run('INSERT INTO consents (id, user_id, policy_version) VALUES ($1, $2, $3), ($4, $2, $5), ($6, $2, $7)',
+          [newId(), id, POLICY_VERSION, newId(), DECLARATION_VERSION, newId(), AGE_VERSION], c);
       }
       return !!row;
     });

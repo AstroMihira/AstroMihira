@@ -1,6 +1,6 @@
 /**
  * Short texts around the Terms and Privacy pages in the five site languages. The full legal text is
- * in English (lib/legal.ts). A native reader should check each language.
+ * in lib/legal.ts and lib/legal-text/. A native reader should check each language.
  */
 import type { Locale } from './index';
 
@@ -8,7 +8,7 @@ type LegalDict = {
   updated: string;
   short: string;
   /** Shown when the page language is not English. */
-  fullInEnglish: string;
+  translated: string;
   privacy: string[];
   terms: string[];
   questions: string;
@@ -20,7 +20,7 @@ export const LEGAL: Record<Locale, LegalDict> = {
   en: {
     updated: 'Last updated',
     short: 'In short',
-    fullInEnglish: '',
+    translated: '',
     privacy: [
       'You can use every reading without an account. We do not save those birth details.',
       'If you save profiles, they are encrypted. You can download or delete them at any time.',
@@ -37,7 +37,7 @@ export const LEGAL: Record<Locale, LegalDict> = {
   te: {
     updated: 'చివరిగా మార్చిన తేదీ',
     short: 'క్లుప్తంగా',
-    fullInEnglish: 'పూర్తి పాఠం ప్రస్తుతం ఇంగ్లీషులో ఉంది.',
+    translated: 'ఇది అనువాదం. ఇంగ్లీషు పాఠంతో తేడా ఉంటే, ఇంగ్లీషు పాఠమే వర్తిస్తుంది.',
     privacy: [
       'ఖాతా లేకుండానే అన్ని ఫలితాలు చూడవచ్చు. ఆ జన్మ వివరాలను మేము దాచము.',
       'మీరు దాచిన ప్రొఫైళ్లు ఎన్‌క్రిప్ట్ చేయబడతాయి. వాటిని ఎప్పుడైనా డౌన్‌లోడ్ చేయవచ్చు లేదా తొలగించవచ్చు.',
@@ -54,7 +54,7 @@ export const LEGAL: Record<Locale, LegalDict> = {
   hi: {
     updated: 'पिछला बदलाव',
     short: 'संक्षेप में',
-    fullInEnglish: 'पूरा पाठ अभी अंग्रेज़ी में है।',
+    translated: 'यह अनुवाद है। अंग्रेज़ी पाठ से अंतर होने पर अंग्रेज़ी पाठ लागू होगा।',
     privacy: [
       'आप बिना खाते के हर फल देख सकते हैं। वे जन्म विवरण हम सहेजते नहीं हैं।',
       'सहेजी गई प्रोफ़ाइल एन्क्रिप्ट की जाती हैं। आप उन्हें कभी भी डाउनलोड या हटा सकते हैं।',
@@ -71,7 +71,7 @@ export const LEGAL: Record<Locale, LegalDict> = {
   kn: {
     updated: 'ಕೊನೆಯ ಬದಲಾವಣೆ',
     short: 'ಸಂಕ್ಷಿಪ್ತವಾಗಿ',
-    fullInEnglish: 'ಪೂರ್ಣ ಪಠ್ಯ ಸದ್ಯಕ್ಕೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿದೆ.',
+    translated: 'ಇದು ಅನುವಾದ. ಇಂಗ್ಲಿಷ್ ಪಠ್ಯದೊಂದಿಗೆ ವ್ಯತ್ಯಾಸವಿದ್ದರೆ, ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವೇ ಅನ್ವಯಿಸುತ್ತದೆ.',
     privacy: [
       'ಖಾತೆ ಇಲ್ಲದೆಯೇ ಎಲ್ಲಾ ಫಲಗಳನ್ನು ನೋಡಬಹುದು. ಆ ಜನ್ಮ ವಿವರಗಳನ್ನು ನಾವು ಉಳಿಸುವುದಿಲ್ಲ.',
       'ನೀವು ಉಳಿಸಿದ ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗುತ್ತದೆ. ಯಾವಾಗ ಬೇಕಾದರೂ ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು ಅಥವಾ ಅಳಿಸಬಹುದು.',
@@ -88,7 +88,7 @@ export const LEGAL: Record<Locale, LegalDict> = {
   ta: {
     updated: 'கடைசியாக மாற்றியது',
     short: 'சுருக்கமாக',
-    fullInEnglish: 'முழு உரை தற்போது ஆங்கிலத்தில் உள்ளது.',
+    translated: 'இது மொழிபெயர்ப்பு. ஆங்கில உரையுடன் வேறுபாடு இருந்தால், ஆங்கில உரையே பொருந்தும்.',
     privacy: [
       'கணக்கு இல்லாமலே எல்லாப் பலன்களையும் பார்க்கலாம். அந்தப் பிறப்பு விவரங்களை நாங்கள் சேமிப்பதில்லை.',
       'நீங்கள் சேமிக்கும் சுயவிவரங்கள் மறையாக்கம் செய்யப்படும். எப்போது வேண்டுமானாலும் பதிவிறக்கலாம் அல்லது நீக்கலாம்.',

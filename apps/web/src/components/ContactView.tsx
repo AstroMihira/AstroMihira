@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 
+import { PUBLIC_EMAIL } from '@/lib/contact-email';
 import { useI18n } from '@/lib/i18n/client';
 import { CONTACT, TOPICS, type Topic } from '@/lib/i18n/ui-contact';
 
@@ -47,6 +48,7 @@ export function ContactView({ open }: { open: boolean }) {
     <section className="contact">
       <h1>{c.title}</h1>
       <p className="lead">{c.lead}</p>
+      <p>{c.orEmail} <a href={`mailto:${PUBLIC_EMAIL}`}>{PUBLIC_EMAIL}</a><br />{c.officer}</p>
 
       {!open ? (
         <p className="notice">{c.closed}</p>
