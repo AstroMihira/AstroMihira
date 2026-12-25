@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { fmtDate, graha, ordinal, rasi } from '@/lib/glossary';
 import type { Item, KootaName, MatchPayload, MoonFacts, Orientation } from '@/lib/match-types';
+import { SiddhantaNote } from '@/components/SiddhantaNote';
 import { useI18n } from '@/lib/i18n/client';
 
 type Key = 'A' | 'B';
@@ -326,6 +327,7 @@ export function MatchView({ payload }: { payload: MatchPayload }) {
 
       <section className="method">
         <h2>{t.common.howComputed}</h2>
+        <SiddhantaNote full />
         <p>
           Andhra standard koota tables, {r.method.ayanamsa} ayanamsa, engine {response.engine_version}. Different
           panchangams disagree on a few Vashya, Gana and Yoni cells, so a family panchangam may show a slightly different

@@ -30,6 +30,7 @@ Rule block keys (all optional; a missing key means "no condition"):
 Several people (owner request 2026-12-20, "good days together"): ``person`` may be a list.
 The person rules then apply to each of them strictly: a window is kept only where every
 person's Tarabalam and Chandrabalam hold at the same time. Checks carry a ``person`` index.
+A day left out this way lists in ``good_for`` whoever would have good hours on their own (D41).
 """
 
 from __future__ import annotations
@@ -265,14 +266,26 @@ def find_days(block: dict, place: dict, start: dt.date, days: int = DEFAULT_DAYS
     ecl = sky.eclipses(first, first + days + 1.5, lat, lon) if "eclipse" in set(block.get("exclusions", [])) else []
     ecl_spans = [(c.local(e["start"]), c.local(e["end"])) for e in ecl]
 
-    results = [judge_day(block, _panchang(start + dt.timedelta(days=i), zone, lat, lon), person, ecl_spans) for i in range(days)]
+    pans = [_panchang(start + dt.timedelta(days=i), zone, lat, lon) for i in range(days)]
+    results = [judge_day(block, pan, person, ecl_spans) for pan in pans]
     suitable = sorted((r for r in results if r["suitable"]), key=lambda r: (-r["score"], r["date"]))
     return {
         "from": start.isoformat(), "days": days,
         "suitable": suitable,
-        "not_suitable": [_not_suitable(r) for r in results if not r["suitable"]],
+        "not_suitable": [{**_not_suitable(r), **_good_for(block, pan, person, ecl_spans)}
+                         for pan, r in zip(pans, results) if not r["suitable"]],
         "eclipses": [{"body": e["body"], "type": e["type"], "start": c.iso(e["start"]), "end": c.iso(e["end"])} for e in ecl],
     }
+
+
+def _good_for(block: dict, pan: dict, person: dict | list[dict] | None, eclipses: list[Span]) -> dict:
+    """On a day that does not suit everyone: who has good hours alone, by the same rules, and when."""
+    people = _people(person)
+    if len(people) < 2:
+        return {}
+    alone = ((i, judge_day(block, pan, pp, eclipses)) for i, pp in enumerate(people))
+    out = [{"person": i, "hours": [{"start": w["start"], "end": w["end"]} for w in r["windows"]]} for i, r in alone if r["suitable"]]
+    return {"good_for": out} if out else {}
 
 
 def _not_suitable(r: dict) -> dict:

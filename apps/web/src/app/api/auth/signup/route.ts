@@ -13,6 +13,7 @@ const Body = z.object({
   username: OptionalUsername,
   password: NewPassword,
   consent: z.literal(true, { message: 'Please agree to how we keep your details.' }),
+  declaration: z.literal(true, { message: 'Please accept the declaration. Reload the page if you do not see it.' }),
 }).strict();
 
 /**

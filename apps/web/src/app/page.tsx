@@ -8,6 +8,7 @@ import { SampleChart } from '@/components/SampleChart';
 import { getDict } from '@/lib/i18n/server';
 import { HOME } from '@/lib/i18n/ui-home';
 import { JYOTISHAM } from '@/lib/i18n/ui-jyotisham';
+import { SIDDHANTA } from '@/lib/i18n/ui-siddhanta';
 import { ROUTES } from '@/lib/routes';
 import { currentUser } from '@/lib/server/session';
 
@@ -77,6 +78,7 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
             <p className="lead">{h.method.lead}</p>
           </div>
           <dl>
+            <div className="wide"><dt>{SIDDHANTA[locale].name}</dt><dd>{SIDDHANTA[locale].why} {SIDDHANTA[locale].differ}</dd></div>
             {h.method.items.map((m) => <div key={m.title}><dt>{m.title}</dt><dd>{m.text}</dd></div>)}
           </dl>
         </div>

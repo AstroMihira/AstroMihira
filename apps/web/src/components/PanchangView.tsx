@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from 'react';
 
 import { localToday, PlaceSearch, type PlaceHit } from '@/components/BirthFields';
 import type { Locale } from '@/lib/i18n';
+import { SiddhantaNote } from '@/components/SiddhantaNote';
 import { useI18n } from '@/lib/i18n/client';
 import { SET } from '@/lib/i18n/ui-settings';
 import type { Panchang, PanchangPayload, Span } from '@/lib/panchang-types';
@@ -203,6 +204,7 @@ function Day({ p, placeLabel, now, dim, style }: { p: Panchang; placeLabel: stri
             : t.panch.localTimes(p.place.zone)}
         </p>
         <CalendarLine p={p} style={style} />
+        <SiddhantaNote className="source-line" />
         <p className="source-line">
           <b>{t.panch.source}:</b>{' '}
           <span lang="en">
@@ -278,6 +280,7 @@ function Day({ p, placeLabel, now, dim, style }: { p: Panchang; placeLabel: stri
 
       <section className="method">
         <h2>{t.common.howComputed}</h2>
+        <SiddhantaNote full />
         <p lang="en">
           The panchangam day runs from sunrise to the next sunrise. Sunrise is when the top edge of the Sun appears, with
           normal atmospheric refraction. Lahiri ayanamsa ({p.ayanamsa_degrees.toFixed(4)}°). {STYLE_NOTE[style]} Tithi,

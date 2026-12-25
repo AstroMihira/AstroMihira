@@ -14,6 +14,7 @@ import {
   DIGNITY_EN, GRAHAS, GRAHA_INFO, RASI_INFO, fmtDate, fmtTime, ordinal, rasiIndex,
 } from '@/lib/glossary';
 import { postJson, useAccount } from '@/lib/account-client';
+import { SiddhantaNote } from '@/components/SiddhantaNote';
 import { useI18n } from '@/lib/i18n/client';
 import { PREDICTIONS } from '@/lib/i18n/ui-predictions';
 import { ROUTES } from '@/lib/routes';
@@ -413,6 +414,7 @@ export function ChartView() {
 
       <section className="method">
         <h2>{t.common.howComputed}</h2>
+        <SiddhantaNote full />
         <p>
           {c.method.ayanamsa} ayanamsa, {c.method.houses} houses, {c.method.node} node, {c.method.ephemeris}. Engine{' '}
           {response.engine_version}. Lagnam changes sign if the birth time is off by about{' '}

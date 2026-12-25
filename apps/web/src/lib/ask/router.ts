@@ -95,11 +95,16 @@ const HELP = ['suicid', 'kill myself', 'end my life', 'want to die', 'self harm'
 const OTHERS = ['cheat', 'affair', 'unfaithful', 'loyal to me', 'love me', 'loves me', 'likes me', 'get back with', 'come back to me', 'my ex come', 'my ex return',
   'మోసం', 'धोखा', 'ಮೋಸ', 'ஏமாற்ற'];
 
+/** Which siddhanta or method the site follows, with the common spellings. */
+const SIDDHANTA = ['siddhant', 'sidhant', 'sidhdhant', 'siddant', 'sidant', 'shiddhant', 'shidat', 'drik', 'drig', 'vakya', 'vakyam', 'ayanamsa', 'ayanamsha', 'swiss ephemeris', 'lahiri',
+  'సిద్ధాంత', 'సిద్దాంత', 'సిద్ధాంథ', 'దృక్', 'దృగ్గణిత', 'వాక్య పంచాంగ', 'అయనాంశ', 'सिद्धांत', 'सिद्धान्त', 'दृक्', 'अयनांश',
+  'ಸಿದ್ಧಾಂತ', 'ದೃಕ್', 'ಅಯನಾಂಶ', 'சித்தாந்த', 'திருக்கணித', 'வாக்கிய', 'அயனாம்ச'];
+
 export type PredictionQuestion = Asked & { topic: Topic; exact: boolean };
 export type Route =
   | { kind: 'tool'; tool: ToolId }
   | { kind: 'predict'; ask: PredictionQuestion }
-  | { kind: 'never' } | { kind: 'help' } | { kind: 'others' } | { kind: 'unknown' };
+  | { kind: 'never' } | { kind: 'siddhanta' } | { kind: 'help' } | { kind: 'others' } | { kind: 'unknown' };
 
 /** `last`: the topic of the previous prediction, so "And in 2019?" or "Why?" can follow it. */
 export function routeQuestion(text: string, today: string, last: Topic | null = null): Route {
@@ -110,6 +115,8 @@ export function routeQuestion(text: string, today: string, last: Topic | null = 
   if (NEVER.some((w) => (isLatin(w) ? hasWord(plain, w.trim() === 'die' ? 'die$' : w.trim()) : q.includes(w)))) return { kind: 'never' };
 
   if (OTHERS.some((w) => hasWord(plain, w))) return { kind: 'others' };
+
+  if (SIDDHANTA.some((w) => hasWord(plain, w))) return { kind: 'siddhanta' };
 
   const topic = narrow(plain, findTopic(plain), last);
   const asked = { ...readTime(plain, today), exact: wantsExact(plain) };

@@ -6,7 +6,13 @@ import { appUrl, sendMail } from './mail';
 import { endAllSessions, startSession } from './session';
 
 /** Version of the privacy terms a user agrees to at sign-up; bump it when /privacy changes. */
-export const POLICY_VERSION = '2026-12-19';
+export const POLICY_VERSION = '2026-12-25';
+
+/**
+ * Version of the declaration (lib/i18n/ui-declaration.ts, D40), kept in the same consents table.
+ * Bump the date when its meaning changes: every account is then asked once more.
+ */
+export const DECLARATION_VERSION = 'declaration-2026-12-25';
 
 type UserRow = {
   id: string; email: string | null; username: string | null; password_hash: string; email_verified_at: Date | null; created_at: Date;
@@ -25,6 +31,17 @@ export function userById(id: string): Promise<UserRow | undefined> {
 /** What the user agreed to, and when (for the data export). */
 export function listConsents(userId: string): Promise<{ policy_version: string; accepted_at: Date }[]> {
   return many('SELECT policy_version, accepted_at FROM consents WHERE user_id = $1 ORDER BY accepted_at', [userId]);
+}
+
+/** Whether the user has accepted the current declaration. */
+export async function hasAcceptedDeclaration(userId: string): Promise<boolean> {
+  return !!await one('SELECT 1 AS yes FROM consents WHERE user_id = $1 AND policy_version = $2 LIMIT 1', [userId, DECLARATION_VERSION]);
+}
+
+/** Records the acceptance with the time; the first one is kept. */
+export async function acceptDeclaration(userId: string): Promise<void> {
+  if (await hasAcceptedDeclaration(userId)) return;
+  await run('INSERT INTO consents (id, user_id, policy_version) VALUES ($1, $2, $3)', [newId(), userId, DECLARATION_VERSION]);
 }
 
 /** A new single-use link token; older unused ones of the same kind stop working. */
@@ -80,7 +97,7 @@ const randomDigits = () => String(Math.floor(1000 + Math.random() * 9000));
 type Created = { id: string; username: string } | 'email_taken' | 'username_taken';
 
 /**
- * Inserts the user and the consent record (D24, D25). With no username chosen, one is made from the
+ * Inserts the user and the consent records (D24, D25, D40). With no username chosen, one is made from the
  * email, with digits added if that name is taken; a chosen username is never changed.
  */
 async function createAccount(email: string, chosen: string | undefined, hash: string): Promise<Created> {
@@ -96,7 +113,11 @@ async function createAccount(email: string, chosen: string | undefined, hash: st
         'INSERT INTO users (id, username, email, password_hash) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING id',
         [id, username, mail, hash], c,
       );
-      if (row) await run('INSERT INTO consents (id, user_id, policy_version) VALUES ($1, $2, $3)', [newId(), id, POLICY_VERSION], c);
+      // Two separate ticks on the form, so two records: the privacy terms and the declaration.
+      if (row) {
+        await run('INSERT INTO consents (id, user_id, policy_version) VALUES ($1, $2, $3), ($4, $2, $5)',
+          [newId(), id, POLICY_VERSION, newId(), DECLARATION_VERSION], c);
+      }
       return !!row;
     });
     if (created) return { id, username };

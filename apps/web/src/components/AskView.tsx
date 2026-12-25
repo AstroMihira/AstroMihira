@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 
 import { localToday, PlaceSearch, type PlaceHit } from '@/components/BirthFields';
 import { BirthForm } from '@/components/BirthForm';
+import { SiddhantaNote } from '@/components/SiddhantaNote';
 import { ProfileSwitcher } from '@/components/ProfilesManager';
 import { birthFrom, readBirth, type Birth } from '@/components/TodayView';
 import type { AskReply } from '@/app/api/ask/route';
@@ -16,6 +17,7 @@ import { GOOD_ACTIVITY, NEEDS_BIRTH, TOOLS, type Facts, type ToolId } from '@/li
 import { GOOD } from '@/lib/i18n/ui-good';
 import type { StoredChart } from '@/lib/chart-types';
 import { useI18n } from '@/lib/i18n/client';
+import { SIDDHANTA } from '@/lib/i18n/ui-siddhanta';
 import { ASK } from '@/lib/i18n/ui-ask';
 import { PREDICTIONS } from '@/lib/i18n/ui-predictions';
 import type { PredictionDetail } from '@/lib/predictions-types';
@@ -23,7 +25,7 @@ import type { Span } from '@/lib/panchang-types';
 import { ROUTES } from '@/lib/routes';
 import { useClock, useSettings } from '@/lib/settings-client';
 
-type State = 'loading' | 'done' | 'error' | 'needBirth' | 'needCity' | 'unknown' | 'never' | 'help' | 'others';
+type State = 'loading' | 'done' | 'error' | 'needBirth' | 'needCity' | 'unknown' | 'never' | 'siddhanta' | 'help' | 'others';
 type Entry = { id: number; text: string; state: State; tool?: ToolId; reply?: AskReply; predict?: PredictionQuestion; detail?: PredictionDetail; who?: string; error?: string };
 
 /** Where each answer's "Open the full page" link goes. */
@@ -178,6 +180,7 @@ export function AskView() {
           {q.questions[tool]}
         </button>
       ))}
+      <button type="button" className="chip-button" onClick={() => ask(SIDDHANTA[locale].question)}>{SIDDHANTA[locale].question}</button>
     </div>
   );
 
@@ -198,6 +201,12 @@ export function AskView() {
               {e.state === 'loading' && <p className="muted">{q.thinking}</p>}
               {e.state === 'error' && <p role="alert">{e.error}</p>}
               {e.state === 'never' && <p>{q.never}</p>}
+              {e.state === 'siddhanta' && (
+                <>
+                  <SiddhantaNote full />
+                  <p><Link href={`${ROUTES.jyotisham.path}#siddhanta`}>{q.openPage}</Link></p>
+                </>
+              )}
               {e.state === 'others' && <p>{p.others}</p>}
               {e.state === 'help' && <p>{p.help}</p>}
               {e.state === 'needCity' && <p>{q.pickCity}</p>}
