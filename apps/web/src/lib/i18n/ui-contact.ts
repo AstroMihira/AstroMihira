@@ -11,6 +11,10 @@ type ContactDict = {
   link: string;
   title: string;
   lead: string;
+  /** Before the public email address. */
+  orEmail: string;
+  /** Who answers complaints (also in the Privacy Policy). */
+  officer: string;
   name: string;
   optional: string;
   email: string;
@@ -37,6 +41,8 @@ const en: ContactDict = {
   link: 'Contact',
   title: 'Contact us',
   lead: 'Questions, a calculation that looks wrong, account help or ideas: write to us and we will reply by email.',
+  orEmail: 'You can also email us:',
+  officer: 'Grievance Officer: Nagendra',
   name: 'Your name',
   optional: '(optional)',
   email: 'Your email',
@@ -73,6 +79,8 @@ const te: ContactDict = {
   link: 'సంప్రదించండి',
   title: 'మమ్మల్ని సంప్రదించండి',
   lead: 'ప్రశ్నలు, తప్పుగా కనిపించే లెక్క, ఖాతా సహాయం లేదా సూచనలు: మాకు రాయండి, ఇమెయిల్ ద్వారా జవాబిస్తాం.',
+  orEmail: 'మాకు ఇమెయిల్ కూడా చేయవచ్చు:',
+  officer: 'ఫిర్యాదుల అధికారి: నాగేంద్ర',
   name: 'మీ పేరు',
   optional: '(ఐచ్ఛికం)',
   email: 'మీ ఇమెయిల్',
@@ -109,6 +117,8 @@ const hi: ContactDict = {
   link: 'संपर्क',
   title: 'हमसे संपर्क करें',
   lead: 'प्रश्न, कोई गणना जो गलत लगे, खाते में मदद या सुझाव: हमें लिखें, हम ईमेल से उत्तर देंगे।',
+  orEmail: 'आप हमें ईमेल भी कर सकते हैं:',
+  officer: 'शिकायत अधिकारी: नागेंद्र',
   name: 'आपका नाम',
   optional: '(वैकल्पिक)',
   email: 'आपका ईमेल',
@@ -145,6 +155,8 @@ const kn: ContactDict = {
   link: 'ಸಂಪರ್ಕ',
   title: 'ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ',
   lead: 'ಪ್ರಶ್ನೆಗಳು, ತಪ್ಪಾಗಿ ಕಾಣುವ ಲೆಕ್ಕ, ಖಾತೆ ಸಹಾಯ ಅಥವಾ ಸಲಹೆಗಳು: ನಮಗೆ ಬರೆಯಿರಿ, ಇಮೇಲ್ ಮೂಲಕ ಉತ್ತರಿಸುತ್ತೇವೆ.',
+  orEmail: 'ನಮಗೆ ಇಮೇಲ್ ಕೂಡ ಮಾಡಬಹುದು:',
+  officer: 'ದೂರು ಅಧಿಕಾರಿ: ನಾಗೇಂದ್ರ',
   name: 'ನಿಮ್ಮ ಹೆಸರು',
   optional: '(ಐಚ್ಛಿಕ)',
   email: 'ನಿಮ್ಮ ಇಮೇಲ್',
@@ -181,6 +193,8 @@ const ta: ContactDict = {
   link: 'தொடர்பு',
   title: 'எங்களைத் தொடர்புகொள்ளுங்கள்',
   lead: 'கேள்விகள், தவறாகத் தோன்றும் கணக்கு, கணக்கு உதவி அல்லது யோசனைகள்: எங்களுக்கு எழுதுங்கள், மின்னஞ்சலில் பதில் அளிப்போம்.',
+  orEmail: 'எங்களுக்கு மின்னஞ்சலும் அனுப்பலாம்:',
+  officer: 'குறைதீர் அலுவலர்: நாகேந்திரா',
   name: 'உங்கள் பெயர்',
   optional: '(விருப்பம்)',
   email: 'உங்கள் மின்னஞ்சல்',

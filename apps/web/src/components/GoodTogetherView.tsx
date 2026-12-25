@@ -20,7 +20,7 @@ import { PrivacyLine } from '@/components/PrivacyNote';
 
 const RANGES = [30, 60, 90, 180];
 const MAX_PEOPLE = 4;
-/** Kept in this browser only, like the match form. */
+/** Kept in this tab only, like the match form: gone when it is closed (D42). */
 const STORAGE_KEY = 'grahavaani:together';
 
 type Person = { key: number; name: string; date: string; time: TimeValue; place: PlaceHit | null; fold?: 0 | 1; savedId?: string };
@@ -61,6 +61,7 @@ export function GoodTogetherView() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [needSpouse, setNeedSpouse] = useState(false);
+  const [allowed, setAllowed] = useState(false);
   /** Set by the button's own search: the results are below the form, so go to them once. */
   const jump = useRef(false);
   const results = useRef<HTMLDivElement>(null);
@@ -89,7 +90,7 @@ export function GoodTogetherView() {
       return;
     }
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as { people?: Omit<Person, 'key'>[]; cityId?: never } | null;
+      const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null') as { people?: Omit<Person, 'key'>[]; cityId?: never } | null;
       if (saved?.people && saved.people.length >= 2) setPeople(saved.people.slice(0, MAX_PEOPLE).map((p) => ({ ...p, key: nextKey++ })));
     } catch { /* ignore a broken entry */ }
     if (settings.homePlace) setCity(settings.homePlace);
@@ -97,6 +98,8 @@ export function GoodTogetherView() {
   }, [ready]);
 
   const label = (i: number) => people[i]?.name.trim() || x.person(i + 1);
+  /** Saved profiles were saved with permission (Terms); typed details need the tick. */
+  const askPermission = people.some((p) => !p.savedId || !profiles.some((q) => q.id === p.savedId));
 
   function update(i: number, p: Person) {
     setPeople((all) => all.map((q, j) => (j === i ? p : q)));
@@ -104,6 +107,7 @@ export function GoodTogetherView() {
 
   function find(e: FormEvent) {
     e.preventDefault();
+    if (askPermission && !allowed) { setError(x.needPermission); return; }
     void search(people, city);
   }
 
@@ -120,7 +124,7 @@ export function GoodTogetherView() {
     const where = city ?? people[0].place!;
     if (!city) setCity(where);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ people: people.map(({ key: _k, ...rest }) => rest) }));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ people: people.map(({ key: _k, ...rest }) => rest) }));
     } catch { /* storage full or off */ }
     setLoading(true);
     try {
@@ -166,6 +170,12 @@ export function GoodTogetherView() {
           </label>
           <PlaceSearch key={city?.id ?? 'none'} place={city} onChange={(pl) => pl && setCity(pl)} label={g.placeLabel} />
         </div>
+        {askPermission && (
+          <label className="check">
+            <input type="checkbox" checked={allowed} onChange={(e) => setAllowed(e.target.checked)} />
+            <span>{x.permission}</span>
+          </label>
+        )}
         <button type="submit" className="cta" disabled={loading}>{loading ? g.working : x.find}</button>
         <PrivacyLine />
       </form>

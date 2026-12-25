@@ -3,17 +3,27 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
+import { useAccount } from '@/lib/account-client';
+import { removeOldTogether } from '@/lib/birth-storage';
 import { useI18n } from '@/lib/i18n/client';
 import { PRIVACY_NOTE } from '@/lib/i18n/ui-privacy';
 
-/** One reassuring line under a birth-details or sign-up form, with a link to the Privacy Policy. */
-export function PrivacyLine({ kind = 'form' }: { kind?: 'form' | 'saved' | 'signup' }) {
-  const { locale } = useI18n();
+/**
+ * One reassuring line under a birth-details or sign-up form, with a link to the Privacy Policy. The
+ * forms that only calculate also say that the Terms apply, since guests tick no declaration (D42).
+ */
+export function PrivacyLine({ kind = 'form', adultsOnly = false }: { kind?: 'form' | 'saved' | 'signup'; adultsOnly?: boolean }) {
+  const { me } = useAccount();
+  const { locale, t } = useI18n();
   const p = PRIVACY_NOTE[locale];
+  const [before, after] = p.guest.split('{terms}');
   return (
-    <p className="hint privacy-line">
-      <span aria-hidden="true">🔒 </span>{p[kind]} <Link href="/privacy">{p.policy}</Link>
-    </p>
+    <>
+      <p className="hint privacy-line">
+        <span aria-hidden="true">🔒 </span>{p[kind]} <Link href="/privacy">{p.policy}</Link>
+      </p>
+      {kind === 'form' && <p className="hint">{before}<Link href="/terms">{t.terms}</Link>{after}{!me && !adultsOnly && <> {p.minor}</>}</p>}
+    </>
   );
 }
 
@@ -26,6 +36,7 @@ export function PrivacyBanner() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
+    removeOldTogether();
     try {
       setShow(localStorage.getItem(SEEN_KEY) !== '1');
     } catch { /* storage off: show nothing rather than every time */ }

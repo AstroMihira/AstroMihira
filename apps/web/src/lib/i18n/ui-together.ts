@@ -20,6 +20,9 @@ type TogetherDict = {
   remove: string;
   find: string;
   incomplete: (who: string) => string;
+  /** Tick box, when any person is not a saved profile. */
+  permission: string;
+  needPermission: string;
   taras: string;
   failedFor: (reason: string, who: string) => string;
   starOf: (who: string, star: string, rasi: string) => string;
@@ -45,6 +48,8 @@ const en: TogetherDict = {
   remove: 'Remove',
   find: 'Find good days',
   incomplete: (who) => `Fill in the date, time and place of birth for ${who}.`,
+  permission: 'Everyone whose details I typed has given permission, or I am their parent or guardian.',
+  needPermission: 'Please tick the box about permission first.',
   taras: 'Tara',
   failedFor: (reason, who) => `${reason} (${who})`,
   starOf: (who, star, rasi) => `${who}: ${star}, ${rasi}`,
@@ -70,6 +75,8 @@ const te: TogetherDict = {
   remove: 'తీసివేయండి',
   find: 'మంచి రోజులు చూడండి',
   incomplete: (who) => `${who} పుట్టిన తేదీ, సమయం, ఊరు నింపండి.`,
+  permission: 'నేను వివరాలు ఇచ్చిన ప్రతి ఒక్కరూ అనుమతి ఇచ్చారు, లేదా నేను వారి తల్లి/తండ్రి లేదా సంరక్షకుణ్ని/సంరక్షకురాలిని.',
+  needPermission: 'దయచేసి ముందు అనుమతి బాక్స్‌లో టిక్ చేయండి.',
   taras: 'తార',
   failedFor: (reason, who) => `${reason} (${who})`,
   starOf: (who, star, rasi) => `${who}: ${star}, ${rasi}`,
@@ -95,6 +102,8 @@ const hi: TogetherDict = {
   remove: 'हटाएँ',
   find: 'शुभ दिन खोजें',
   incomplete: (who) => `${who} की जन्म तिथि, समय और स्थान भरें।`,
+  permission: 'जिनका विवरण मैंने भरा है, उन सबने अनुमति दी है, या मैं उनका माता-पिता या अभिभावक हूँ।',
+  needPermission: 'कृपया पहले अनुमति वाले बॉक्स पर टिक करें।',
   taras: 'तारा',
   failedFor: (reason, who) => `${reason} (${who})`,
   starOf: (who, star, rasi) => `${who}: ${star}, ${rasi}`,
@@ -120,6 +129,8 @@ const kn: TogetherDict = {
   remove: 'ತೆಗೆದುಹಾಕಿ',
   find: 'ಶುಭ ದಿನಗಳನ್ನು ಹುಡುಕಿ',
   incomplete: (who) => `${who} ಅವರ ಹುಟ್ಟಿದ ದಿನಾಂಕ, ಸಮಯ ಮತ್ತು ಊರು ತುಂಬಿ.`,
+  permission: 'ನಾನು ವಿವರ ನೀಡಿದ ಪ್ರತಿಯೊಬ್ಬರೂ ಅನುಮತಿ ನೀಡಿದ್ದಾರೆ, ಅಥವಾ ನಾನು ಅವರ ಪೋಷಕ ಅಥವಾ ಪಾಲಕ.',
+  needPermission: 'ದಯವಿಟ್ಟು ಮೊದಲು ಅನುಮತಿ ಬಾಕ್ಸ್‌ನಲ್ಲಿ ಟಿಕ್ ಮಾಡಿ.',
   taras: 'ತಾರೆ',
   failedFor: (reason, who) => `${reason} (${who})`,
   starOf: (who, star, rasi) => `${who}: ${star}, ${rasi}`,
@@ -145,6 +156,8 @@ const ta: TogetherDict = {
   remove: 'நீக்கவும்',
   find: 'நல்ல நாட்களைத் தேடுங்கள்',
   incomplete: (who) => `${who} பிறந்த தேதி, நேரம், ஊர் நிரப்புங்கள்.`,
+  permission: 'நான் விவரம் தந்த அனைவரும் அனுமதி அளித்துள்ளனர், அல்லது நான் அவர்களின் பெற்றோர் அல்லது பாதுகாவலர்.',
+  needPermission: 'முதலில் அனுமதிப் பெட்டியில் டிக் செய்யவும்.',
   taras: 'தாரை',
   failedFor: (reason, who) => `${reason} (${who})`,
   starOf: (who, star, rasi) => `${who}: ${star}, ${rasi}`,

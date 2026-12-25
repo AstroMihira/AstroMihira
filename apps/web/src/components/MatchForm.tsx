@@ -252,7 +252,7 @@ export function MatchForm() {
         {error && <p className="error" role="alert">{error}</p>}
 
         <button type="submit" className="cta" disabled={busy}>{busy ? t.match.matching : t.match.check}</button>
-        <PrivacyLine />
+        <PrivacyLine adultsOnly />
         <p className="hint">Matching is for people aged 18 or over.</p>
       </form>
 

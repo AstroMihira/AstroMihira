@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 
 import { PasswordInput } from '@/components/AuthForms';
 import { postJson } from '@/lib/account-client';
+import { clearBirthDetails } from '@/lib/birth-storage';
 import { useI18n } from '@/lib/i18n/client';
 
 export function AccountSettings({ login }: { login: string }) {
@@ -70,6 +71,7 @@ function SignOutEverywhere() {
   return (
     <button type="button" className="secondary" onClick={async () => {
       await postJson('/api/auth/logout', { all: true });
+      clearBirthDetails();
       router.replace('/login');
       router.refresh();
     }}>
@@ -93,11 +95,7 @@ function DeleteAccount() {
     const res = await postJson('/api/account/delete', { password });
     setBusy(false);
     if (!res.ok) return setError(res.data.message ?? 'Something went wrong.');
-    try {
-      localStorage.removeItem('grahavaani:profile');
-    } catch {
-      // nothing to clear
-    }
+    clearBirthDetails();
     router.replace('/?deleted=1');
     router.refresh();
   }

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 import { postJson, useAccount } from '@/lib/account-client';
+import { clearBirthDetails } from '@/lib/birth-storage';
 import { useI18n } from '@/lib/i18n/client';
 import { SET } from '@/lib/i18n/ui-settings';
 
@@ -36,6 +37,7 @@ export function AccountMenu() {
 
   async function signOut() {
     await postJson('/api/auth/logout', {});
+    clearBirthDetails();
     router.replace('/');
     router.refresh();
   }
