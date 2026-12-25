@@ -257,6 +257,14 @@ table.limbs th { text-align: left; white-space: nowrap; width: 11rem; font-weigh
 .tara-card.careful { border-left-color: var(--bad); background: var(--bad-soft); }
 .tara-card p { margin: 0.25rem 0; }
 .tara-card .tara-name { font-size: 1.3rem; }
+.tara-day { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0.5rem; }
+.tara-day li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: 0.5rem 0.75rem; }
+.tara-day li.now { border-color: var(--accent); }
+.tara-day li.past { background: none; border-style: dashed; }
+.tara-day li.past b { font-weight: 400; color: var(--muted); }
+.tara-day .tara-step { font-size: 0.85rem; color: var(--muted); }
+.tara-day .tara-when { flex-basis: 100%; }
+.tara-day .badge { margin-left: 0; }
 .tara-guide { margin-top: 1rem; }
 .tara-guide summary { cursor: pointer; font-weight: 600; }
 .tara-guide td .chip { margin-left: 0; }
@@ -426,6 +434,29 @@ details.official ul { margin: 0.5rem 0 0; padding-left: 1.1rem; display: grid; g
 @media (max-width: 640px) {
   .pd-row { grid-template-columns: 1fr 1fr; }
   .pd-head { display: none; }
+}
+/* All dasas (D38): maha > antar > pratyantara, each opening inside the one above */
+.dasa-all .pd-row { grid-template-columns: 1.8fr 1fr 1fr 1fr; padding-right: 2.2rem; }
+.all-item { border-top: 1px solid var(--line); }
+.dasa-all details.all-item { margin: 0; padding: 0; }
+.all-item > summary { cursor: pointer; list-style: none; color: inherit; background: var(--chevron) no-repeat right 0.8rem center / 0.8rem; }
+.all-item > summary::-webkit-details-marker { display: none; }
+.all-item > summary:hover { background-color: var(--accent-soft); }
+.all-item.level-0 { background: var(--surface); }
+/* Only the name is indented, so the dates stay in their columns. */
+.all-item.level-1 > summary > :first-child { padding-left: 1.2rem; }
+.all-item.level-2 > :first-child { padding-left: 2.4rem; }
+.all-item.level-2 { font-size: 0.92rem; }
+.all-item.current > summary, .all-item.level-2.current { background-color: var(--accent-soft); }
+.all-item.past > summary, .all-item.level-2.past { color: var(--muted); }
+.all-item.past b { font-weight: 500; }
+@media (max-width: 640px) {
+  .dasa-all .pd-row { grid-template-columns: 1fr 1fr 1fr; gap: 0.15rem 0.5rem; align-items: start; font-size: 0.92rem; }
+  .dasa-all .pd-row > :first-child { grid-column: 1 / -1; }
+  .dasa-all .pd-head { display: grid; font-size: 0.8rem; }
+  .dasa-all .all-item.level-1 > summary { padding-left: 1.4rem; }
+  .dasa-all .all-item.level-2 { padding-left: 2rem; }
+  .all-item.level-1 > summary > :first-child, .all-item.level-2 > :first-child { padding-left: 0; }
 }
 .dasa-general { background: rgba(255,255,255,0.6); border-radius: var(--r-sm); padding: 0.4rem 0.7rem; margin: 0.4rem 0; }
 .dasa-focus { font-weight: 700; font-size: 1.05rem; margin: 0.1rem 0 0.3rem; }

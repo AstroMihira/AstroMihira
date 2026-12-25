@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
     '/api/settings': ['./data/places.tsv'],
     '/api/places': ['./data/places.tsv'],
     '/api/chart': ['./data/places.tsv'],
+    '/api/dasas': ['./data/places.tsv'],
     '/api/compatibility': ['./data/places.tsv'],
     '/api/panchang': ['./data/places.tsv'],
     '/api/today': ['./data/places.tsv'],

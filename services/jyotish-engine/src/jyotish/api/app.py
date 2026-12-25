@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from jyotish import ENGINE_VERSION, snapshot
 from jyotish.api.signing import SignatureMiddleware
 from jyotish.chart import EngineRunError, run_chart
+from jyotish.dasa_list import all_dasas
 from jyotish.dasa_phala import dasa_phala
 from jyotish.compat import NAKSHATRAS, BirthPartner, MoonPartner, Partner, run_match
 from jyotish.panchang import PanchangError, panchang
@@ -119,6 +120,23 @@ def chart(req: ChartRequest) -> dict:
         # Pros and cons of the running maha and antar dasa (decision D22); our code, not the vendor's.
         "dasa_phala": dasa_phala(result),
     }
+
+
+
+@app.post("/v1/dasas")
+def dasas(req: ChartRequest) -> dict:
+    """Every maha dasa, antar dasa and pratyantara from birth (decision D38)."""
+    _check_dates(req.date, req.today)
+    local, offset = _local_and_offset(req.date, req.time, req.zone, req.fold)
+    try:
+        result = all_dasas(
+            date=req.date.isoformat(), time=local.strftime("%H:%M:%S"),
+            tz_hours=offset.total_seconds() / 3600.0, lat=req.lat, lon=req.lon,
+            today=req.today.isoformat(), node=req.node,
+        )
+    except EngineRunError as exc:
+        raise _error(500, "engine_failed", str(exc)) from exc
+    return {"engine_version": ENGINE_VERSION, "computed_for_date": req.today.isoformat(), "maha_dasas": result}
 
 
 # ---------- marriage matching (decision D14) ----------

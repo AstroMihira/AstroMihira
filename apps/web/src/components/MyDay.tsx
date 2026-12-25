@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { localToday } from '@/components/BirthFields';
 import { profilePlace } from '@/lib/account-client';
+import { shownWindow } from '@/lib/day-window';
 import { fmtDate } from '@/lib/glossary';
 import { useI18n } from '@/lib/i18n/client';
 import type { Profile } from '@/lib/profile-types';
@@ -43,11 +44,11 @@ export function MyDay({ profile }: { profile: Profile }) {
   if (!data) return <div className="my-day waiting" role="status"><span className="sr-only">{t.today.readingDay}</span></div>;
 
   const r = data.response.reading;
-  const v = t.today.verdict[r.headline.verdict];
-  const main = r.windows.find((w) => w.start === r.headline.window_start) ?? r.windows[0];
+  const main = shownWindow(r, Date.now());
+  const v = t.today.verdict[main.verdict];
   const tara = r.tara_guide?.[main.tara.number - 1];
   return (
-    <div className={`my-day ${r.headline.verdict}`}>
+    <div className={`my-day ${main.verdict}`}>
       <p className="my-day-title">{v.title}</p>
       <p className="my-day-line">{v.line}</p>
       <dl>

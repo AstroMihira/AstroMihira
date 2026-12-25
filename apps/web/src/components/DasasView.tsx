@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { AllDasas } from '@/components/AllDasas';
 import { BirthForm } from '@/components/BirthForm';
 import { SampleChart } from '@/components/SampleChart';
 import { PeriodBody, PeriodCard, ToneBadge } from '@/components/DasaPhalaView';
@@ -12,18 +13,8 @@ import { useAccount } from '@/lib/account-client';
 import { fmtDate, fmtTime } from '@/lib/glossary';
 import { useI18n } from '@/lib/i18n/client';
 import { DASA } from '@/lib/i18n/ui-dasa';
-import { ROUTES } from '@/lib/routes';
+import { wholeSpan } from '@/lib/spans';
 import { useChart } from '@/lib/use-chart';
-
-/** Whole years, months and days from one ISO date to another. */
-export function span(from: string, to: string): [number, number, number] {
-  const [y1, m1, d1] = from.split('-').map(Number);
-  const [y2, m2, d2] = to.split('-').map(Number);
-  let y = y2 - y1, m = m2 - m1, d = d2 - d1;
-  if (d < 0) { m -= 1; d += new Date(Date.UTC(y2, m2 - 1, 0)).getUTCDate(); }
-  if (m < 0) { y -= 1; m += 12; }
-  return [y, m, d];
-}
 
 export function DasasView() {
   const { t, a, locale, graha } = useI18n();
@@ -76,7 +67,7 @@ export function DasasView() {
       </div>
     </div>
   );
-  if (!cur || !dp) return (<>{who}<p className="lead">{d.noPeriod}</p></>);
+  if (!cur || !dp) return (<>{who}<p className="lead">{d.noPeriod}</p><AllDasas birth={birth} current={cur} /></>);
 
   const [m, an, p] = [graha(cur.maha.lord), graha(cur.antar.lord), cur.pratyantara ? graha(cur.pratyantara.lord) : null];
   const fr = dp.friendship;
@@ -118,7 +109,7 @@ export function DasasView() {
                   <span><b>{graha(j.lord)}</b>{j.current && <span className="badge">{d.nowBadge}</span>}<small className="pd-focus">{d.lordText[j.lord]?.focus}</small></span>
                   <span>{fmtDate(j.start)}</span>
                   <span>{fmtDate(j.end)}</span>
-                  <span>{d.duration(...span(j.start, j.end))}</span>
+                  <span>{d.duration(...wholeSpan(j.start, j.end))}</span>
                   <span><ToneBadge tone={j.tone} /></span>
                 </summary>
                 <div className="pd-body"><PeriodBody j={j} theme /></div>
@@ -129,7 +120,8 @@ export function DasasView() {
       )}
 
       <p className="hint">{d.disclaimer}</p>
-      <p className="hint">{d.fullTables} <Link href={ROUTES.chart.path}>{t.nav.chart}</Link></p>
+
+      <AllDasas birth={birth} current={cur} />
     </>
   );
 }

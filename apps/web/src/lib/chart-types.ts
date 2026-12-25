@@ -76,6 +76,10 @@ export type ChartResponse = {
   dasa_phala?: DasaPhala;
 };
 
+/** One period of the full dasa list (decision D38): antar dasas, then pratyantaras, inside `parts`. */
+export type DasaRow = { lord: string; start: string; end: string; at_birth?: true; parts?: DasaRow[] };
+export type AllDasasResponse = { engine_version: string; computed_for_date: string; maha_dasas: DasaRow[] };
+
 /** What the birth form stores for the chart page (browser session only). */
 export type StoredChart = {
   birth: {

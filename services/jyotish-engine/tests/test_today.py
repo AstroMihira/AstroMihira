@@ -72,7 +72,7 @@ def test_tara_guide_follows_tara_order() -> None:
 def test_wording_avoids_banned_topics() -> None:
     """Requirements §8: no death, accidents or disease in any daily text."""
     guide = [" ".join((g["meaning"], g["about"], g["good_for"], g["go_easy_on"])) for g in today.TARA_GUIDE]
-    text = " ".join([t[2] for t in today.TARAS] + list(today.CHANDRA_NOTE.values()) + guide).lower()
+    text = " ".join([t[2] for t in today.TARAS] + [today.JANMA_GROUP_NOTE] + list(today.CHANDRA_NOTE.values()) + guide).lower()
     assert not re.search(r"death|die|dying|accident|disease|illness|danger", text)
 
 
@@ -160,3 +160,12 @@ def test_today_reading_carries_lagna_and_facing() -> None:
                        lon=BIRTH["lon"], today="2026-12-19", node="mean")
     assert rd["lagna"]["rasi"] == direct["lagna"]["rasi"]
     assert rd["house_facing"]["rasi"] == rd["janma"]["rasi"]
+
+
+def test_janma_note_names_the_birth_star_only_when_it_is():
+    """Counts 1, 10 and 19 are all Janma tara, but only count 1 is the person's own birth star."""
+    own, tenth, nineteenth = (today.tara(15, (15 + n) % 27) for n in (0, 9, 18))
+    assert [x["count"] for x in (own, tenth, nineteenth)] == [1, 10, 19]
+    assert {x["name"] for x in (own, tenth, nineteenth)} == {"Janma"}
+    assert "Your own birth star" in own["note"]
+    assert tenth["note"] == nineteenth["note"] == today.JANMA_GROUP_NOTE

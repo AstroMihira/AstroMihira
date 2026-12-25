@@ -7,7 +7,7 @@ Telugu panchangams:
 
 * Tarabalam: count from the birth star to the day's star (1-27), reduced to
   the nine taras. Sampat, Kshema, Sadhana, Mitra and Parama Mitra are good;
-  Vipat, Pratyak and Naidhana are not; Janma (the birth star itself) is mixed.
+  Vipat, Pratyak and Naidhana are not; Janma (the birth star itself, and the 10th and 19th) is mixed.
 * Chandrabalam: the day's Moon sign counted from the birth Moon sign. 1, 3,
   6, 7, 10 and 11 are good; 8 is Chandrashtamam.
 
@@ -34,12 +34,14 @@ TARAS = (
     ("Mitra", "good", "Mitra tara: friendly and helpful; good for meeting people."),
     ("Parama Mitra", "good", "Parama Mitra tara: very friendly; good for new beginnings."),
 )
+# Janma tara on the 10th or 19th star: the same group of three, but not the birth star itself.
+JANMA_GROUP_NOTE = "This star is in the same group as your birth star: a mixed day. Keep important starts modest."
 # Plain-language guide to the nine taras, shown with the day reading. ``meaning`` is
 # the everyday sense of the name; Naidhana is given only as "low ebb" (§8). An empty
 # ``go_easy_on`` means nothing needs special care that day.
 TARA_GUIDE = (
     {"name": "Janma", "meaning": "birth", "quality": "neutral",
-     "about": "Your own birth star comes back. You may feel more sensitive than usual, so the day is mixed.",
+     "about": "Your birth star, or one of the two stars grouped with it. You may feel more sensitive than usual, so the day is mixed.",
      "good_for": "prayer, routine work, looking after yourself",
      "go_easy_on": "big launches and major purchases"},
     {"name": "Sampat", "meaning": "wealth", "quality": "good",
@@ -96,6 +98,8 @@ def tara(birth_nak: int, day_nak: int) -> dict:
     count = (day_nak - birth_nak) % 27 + 1
     n = (count - 1) % 9
     name, quality, note = TARAS[n]
+    if n == 0 and count > 1:
+        note = JANMA_GROUP_NOTE
     return {"count": count, "number": n + 1, "name": name, "quality": quality, "note": note}
 
 
