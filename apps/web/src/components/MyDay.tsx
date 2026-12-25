@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react';
 
 import { localToday } from '@/components/BirthFields';
+import { NextTara } from '@/components/NextTara';
 import { profilePlace } from '@/lib/account-client';
-import { shownWindow } from '@/lib/day-window';
+import { partWhen, shownWindow, taraPeriods, windowNow, type TaraPeriod } from '@/lib/day-window';
 import { fmtDate } from '@/lib/glossary';
 import { useI18n } from '@/lib/i18n/client';
 import type { Profile } from '@/lib/profile-types';
 import { useClock, useSettings } from '@/lib/settings-client';
-import type { Quality, TodayPayload } from '@/lib/today-types';
+import type { DayReading, Quality, TodayPayload } from '@/lib/today-types';
 
 const CHIP: Record<Quality, string> = { good: 'good', bad: 'careful', neutral: '', weak: '' };
 
@@ -45,6 +46,7 @@ export function MyDay({ profile }: { profile: Profile }) {
 
   const r = data.response.reading;
   const main = shownWindow(r, Date.now());
+  const periods = taraPeriods(r, data.response.panchang);
   const v = t.today.verdict[main.verdict];
   const tara = r.tara_guide?.[main.tara.number - 1];
   return (
@@ -70,7 +72,8 @@ export function MyDay({ profile }: { profile: Profile }) {
           </div>
         )}
       </dl>
-      <WhyToday r={r} clock={clock} />
+      <WhyToday r={r} periods={periods} clock={clock} />
+      <NextTara r={r} periods={periods} now={Date.now()} />
       {/* The engine writes this line in English only. */}
       {locale === 'en' && tara?.good_for && <p className="my-day-good"><b>{t.today.goodFor}:</b> {tara.good_for}</p>}
       {r.chandrashtamam_today && <p className="my-day-good"><b>{t.today.chandrashtamam}</b></p>}
@@ -79,30 +82,31 @@ export function MyDay({ profile }: { profile: Profile }) {
 }
 
 /**
- * The "why" in short (owner request 2026-12-20): one line per Moon-star period of the day, with
- * Tarabalam and Chandrabalam, so a change of star (e.g. Pratyak until 2:39 AM, then Sadhana) shows.
+ * The "why" in short (owner request 2026-12-20): one box per tara of the day, with Tarabalam and
+ * Chandrabalam. When the Moon changes sign inside a tara, each Chandrabalam is listed with its time.
  */
-function WhyToday({ r, clock }: { r: TodayPayload['response']['reading']; clock: (iso: string, day: string) => string }) {
+function WhyToday({ r, periods, clock }: { r: DayReading; periods: TaraPeriod[]; clock: (iso: string, day: string) => string }) {
   const { t, name } = useI18n();
   const day = r.windows[0]?.start.slice(0, 10) ?? '';
-  const now = Date.now();
+  const at = (iso: string) => clock(iso, day);
+  const live = windowNow(r, Date.now());
   return (
     <ul className="my-day-why">
-      {r.windows.map((w, i) => {
-        const first = i === 0;
-        const last = i === r.windows.length - 1;
-        const when = first && last ? t.today.allDay
-          : first ? t.today.untilT(clock(w.end, day))
-          : last ? t.today.fromT(clock(w.start, day))
-          : `${clock(w.start, day)} – ${clock(w.end, day)}`;
-        const current = Date.parse(w.start) <= now && now < Date.parse(w.end);
+      {periods.map((x, i) => {
+        const current = !!live && x.parts.some((p) => p.start === live.start);
         return (
-          <li key={w.start} className={current ? 'current' : undefined}>
-            <b className="when">{when}{current && <span className="badge">{t.common.now}</span>}</b>
-            <span><span className="muted">{t.today.tarabalam}:</span> {name('tara', w.tara.name)}{' '}
-              <span className={`chip ${CHIP[w.tara.quality]}`}>{t.today.quality[w.tara.quality]}</span></span>
-            <span><span className="muted">{t.today.chandrabalam}:</span> {t.today.fromMoonSign(w.chandra.house)}{' '}
-              <span className={`chip ${CHIP[w.chandra.quality]}`}>{w.chandra.chandrashtamam ? t.today.chandrashtamam : t.today.quality[w.chandra.quality]}</span></span>
+          <li key={x.start} className={current ? 'current' : undefined}>
+            <b className="when">{i === 0 ? t.today.untilT(at(x.end)) : `${at(x.start)} – ${at(x.end)}`}
+              {current && <span className="badge">{t.common.now}</span>}</b>
+            <span><span className="muted">{t.today.tarabalam}:</span> {name('tara', x.tara.name)}{' '}
+              <span className={`chip ${CHIP[x.tara.quality]}`}>{t.today.quality[x.tara.quality]}</span></span>
+            {x.parts.map((p, j) => {
+              const when = partWhen(x, j, at, t.today);
+              return (
+                <span key={p.start}><span className="muted">{t.today.chandrabalam}{when && <> · {when}</>}:</span> {t.today.fromMoonSign(p.chandra.house)}{' '}
+                  <span className={`chip ${CHIP[p.chandra.quality]}`}>{p.chandra.chandrashtamam ? t.today.chandrashtamam : t.today.quality[p.chandra.quality]}</span></span>
+              );
+            })}
           </li>
         );
       })}

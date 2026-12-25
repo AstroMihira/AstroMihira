@@ -6,19 +6,20 @@ import { useEffect, useMemo, useState } from 'react';
 import { localToday, PlaceSearch, type PlaceHit } from '@/components/BirthFields';
 import { BirthForm, STORAGE_KEY } from '@/components/BirthForm';
 import { DayAlerts } from '@/components/DayAlerts';
-import { DayLimbs, DayNav, TimeList, Timeline, useDayTitle, useTimeRows } from '@/components/PanchangView';
+import { NextTara } from '@/components/NextTara';
+import { addDays, DayLimbs, DayNav, TimeList, Timeline, useDayTitle, useTimeRows } from '@/components/PanchangView';
 import { fmtClock, ProfileSwitcher } from '@/components/ProfilesManager';
 import { SampleChart } from '@/components/SampleChart';
 import { profilePlace, useAccount } from '@/lib/account-client';
 import type { StoredChart } from '@/lib/chart-types';
-import { shownWindow, taraPeriods, tarasAround, windowNow } from '@/lib/day-window';
+import { currentPeriod, followingPeriod, partWhen, periodVerdict, shownWindow, taraPeriods, tarasAround, windowNow, type TaraPeriod } from '@/lib/day-window';
 import { fmtDate, ordinal } from '@/lib/glossary';
 import { useI18n } from '@/lib/i18n/client';
 import { SET } from '@/lib/i18n/ui-settings';
 import { ROUTES } from '@/lib/routes';
 import { useClock, useSettings, zoneOffset } from '@/lib/settings-client';
 import type { Panchang } from '@/lib/panchang-types';
-import type { DayReading, DayWindow, Quality, TodayPayload } from '@/lib/today-types';
+import type { ChandraFacts, DayReading, Quality, TodayPayload, Verdict } from '@/lib/today-types';
 
 export type Birth = { name?: string; date: string; time: string; placeId: number; fold: 0 | 1 | null; place: PlaceHit };
 
@@ -54,6 +55,8 @@ export function TodayView() {
   const [city, setCity] = useState<PlaceHit | null>(null);
   const [day, setDay] = useState('');
   const [data, setData] = useState<TodayPayload | null>(null);
+  /** The next day's reading, for the Next box in Why; `of` is the reading it follows. */
+  const [following, setFollowing] = useState<{ of: TodayPayload; next: TodayPayload } | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [now, setNow] = useState(0);
@@ -102,6 +105,35 @@ export function TodayView() {
       .finally(() => { if (!ctl.signal.aborted) setLoading(false); });
     return () => ctl.abort();
   }, [birth, city, day]);
+
+  // While the day's last tara is running, the next one belongs to the next day's reading.
+  const wantsNext = useMemo(() => {
+    if (!data || loading) return false;
+    const { reading, panchang } = data.response;
+    const periods = taraPeriods(reading, panchang);
+    return periods.length > 0 && currentPeriod(reading, periods, now) === periods.length - 1;
+  }, [data, loading, now]);
+
+  useEffect(() => {
+    if (!wantsNext || !data || !birth || typeof birth !== 'object') return;
+    const ctl = new AbortController();
+    fetch('/api/today', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        birth: { date: birth.date, time: birth.time, placeId: birth.placeId, fold: birth.fold },
+        day: addDays(data.response.panchang.date, 1),
+        cityId: data.place.id,
+      }),
+      signal: ctl.signal,
+    })
+      .then((res) => (res.ok ? (res.json() as Promise<TodayPayload>) : Promise.reject(new Error('today'))))
+      .then((next) => setFollowing({ of: data, next }))
+      .catch(() => {}); // the "Next tara" line stays in its place
+    return () => ctl.abort();
+    // `data` changes whenever the birth details do.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsNext, data]);
 
   function chooseCity(p: PlaceHit | null) {
     if (!p) return;
@@ -166,7 +198,7 @@ export function TodayView() {
       </div>
 
       {error && <p className="error" role="alert">{error}</p>}
-      {shown && <Reading payload={shown} now={now} dim={loading} birthDate={birth.date} />}
+      {shown && <Reading payload={shown} following={following?.of === shown ? following.next : null} now={now} dim={loading} birthDate={birth.date} />}
       {loading && !shown && <p className="muted">{t.today.readingDay}</p>}
       {!me && shown && (
         <div className="save-nudge">
@@ -178,7 +210,7 @@ export function TodayView() {
   );
 }
 
-function Reading({ payload, now, dim, birthDate }: { payload: TodayPayload; now: number; dim: boolean; birthDate: string }) {
+function Reading({ payload, following, now, dim, birthDate }: { payload: TodayPayload; following: TodayPayload | null; now: number; dim: boolean; birthDate: string }) {
   const { clock, zone } = useClock();
   const { t, locale, name, rasi, graha } = useI18n();
   const title = useDayTitle();
@@ -188,6 +220,13 @@ function Reading({ payload, now, dim, birthDate }: { payload: TodayPayload; now:
   const isToday = Date.parse(p.sun.sunrise) <= now && now < Date.parse(p.sun.next_sunrise);
   const nowWindow = windowNow(r, now);
   const main = shownWindow(r, now);
+  const periods = taraPeriods(r, p);
+  const current = currentPeriod(r, periods, now);
+  const after = following && current >= 0 && current === periods.length - 1
+    ? followingPeriod(periods[current], taraPeriods(following.response.reading, following.response.panchang)) : undefined;
+  // The verdict holds for the whole tara when all its parts agree.
+  const around = periods.find((x) => x.parts.some((q) => q.start === main.start));
+  const span = around && periodVerdict(around) ? around : main;
   const v = t.today.verdict[main.verdict];
   const until = (iso: string) => t.today.untilT(fmtDate(iso));
 
@@ -207,8 +246,8 @@ function Reading({ payload, now, dim, birthDate }: { payload: TodayPayload; now:
         {r.windows.length > 1 && (
           <p className="small muted">
             {nowWindow
-              ? <>{clock(main.start, d)} – {clock(main.end, d)} <span className="badge">{t.common.now}</span></>
-              : t.today.basedOn(`${clock(main.start, d)} – ${clock(main.end, d)}`)}
+              ? <>{clock(span.start, d)} – {clock(span.end, d)} <span className="badge">{t.common.now}</span></>
+              : t.today.basedOn(`${clock(span.start, d)} – ${clock(span.end, d)}`)}
           </p>
         )}
       </section>
@@ -229,16 +268,18 @@ function Reading({ payload, now, dim, birthDate }: { payload: TodayPayload; now:
         <p className="small"><Link href={ROUTES.panchangam.path}>{t.nav.panchangam} →</Link></p>
       </section>
 
-      <TaraSection r={r} stars={p.nakshatra} day={d} now={now} />
+      <TaraSection r={r} periods={periods} stars={p.nakshatra} day={d} now={now} />
 
       <section>
         <h2>{t.today.why}</h2>
         <div className="windows">
-          {r.windows.map((w, i) => (
-            <WindowCard key={w.start} w={w} first={i === 0} last={i === r.windows.length - 1}
-              current={nowWindow?.start === w.start} />
+          {periods.map((x, i) => (
+            <TaraCard key={x.start} x={x} first={i === 0}
+              state={current < 0 ? undefined : i === current ? 'now' : i === current + 1 ? 'next' : undefined} />
           ))}
+          {after && <TaraCard x={after} first={false} state="next" />}
         </div>
+        {!after && <NextTara r={r} periods={periods} now={now} />}
       </section>
 
       <Timeline p={p} now={isToday ? now : null} />
@@ -308,12 +349,11 @@ const CHIP: Record<Quality, string> = { good: 'good', bad: 'careful', neutral: '
  * past, current and next tara with their hours. Other days list their own taras and open on the one
  * covering most daylight.
  */
-function TaraSection({ r, stars, day, now }: { r: DayReading; stars: Panchang['nakshatra']; day: string; now: number }) {
+function TaraSection({ r, periods, stars, day, now }: { r: DayReading; periods: TaraPeriod[]; stars: Panchang['nakshatra']; day: string; now: number }) {
   const { clock } = useClock();
   const { t, locale, name } = useI18n();
   const main = shownWindow(r, now);
   const live = windowNow(r, now) !== undefined;
-  const periods = taraPeriods(r);
   const steps = tarasAround(r, stars, now);
   // Always with the date (owner request 2026-12-24): these times often cross midnight.
   const dated = (iso: string) => clock(iso, '');
@@ -346,7 +386,6 @@ function TaraSection({ r, stars, day, now }: { r: DayReading; stars: Panchang['n
               <span className={`chip ${CHIP[p.tara.quality]}`}>{t.today.quality[p.tara.quality]}</span>
               <span className="tara-when small muted">
                 {i === 0 ? t.today.untilT(dated(p.end))
-                  : i === periods.length - 1 ? t.today.fromT(dated(p.start))
                   : `${dated(p.start)} – ${dated(p.end)}`}
               </span>
             </li>
@@ -412,34 +451,35 @@ function TaraSection({ r, stars, day, now }: { r: DayReading; stars: Panchang['n
 
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function WindowCard({ w, first, last, current }: { w: DayWindow; first: boolean; last: boolean; current: boolean }) {
+/** One tara of the day. A change of the Moon's sign inside it is listed under Chandrabalam. */
+function TaraCard({ x, first, state }: { x: TaraPeriod; first: boolean; state?: 'now' | 'next' }) {
   const { clock } = useClock();
   const dated = (iso: string) => clock(iso, ''); // always with the date, as in the tara boxes
   const { t, locale, name, rasi } = useI18n();
-  const when = first && last
-    ? t.today.allDay
-    : first ? t.today.untilT(dated(w.end))
-    : last ? t.today.fromT(dated(w.start))
-    : `${dated(w.start)} – ${dated(w.end)}`;
+  const verdict = periodVerdict(x);
+  const chip = (v: Verdict) => <span className={`chip ${v}`}>{t.today.verdict[v].title}</span>;
+  const said = (c: ChandraFacts) => locale === 'en' ? c.note : `${t.today.fromMoonSign(c.house)} · ${t.today.quality[c.quality]}`;
+  const parts = x.parts.map((p, i) => ({ ...p, when: partWhen(x, i, dated, t.today) }));
   return (
-    <div className={`window ${w.verdict}`}>
+    <div className={`window ${verdict ?? ''} ${state === 'next' ? 'next' : ''}`}>
       <p className="window-head">
-        <b>{when}</b>{current && <span className="badge">{t.common.now}</span>}
-        <span className={`chip ${w.verdict}`}>{t.today.verdict[w.verdict].title}</span>
+        <b>{first ? t.today.untilT(dated(x.end)) : `${dated(x.start)} – ${dated(x.end)}`}</b>
+        {state === 'now' && <span className="badge">{t.common.now}</span>}
+        {state === 'next' && <span className="badge soft">{t.today.taraStep.next}</span>}
+        {verdict && chip(verdict)}
       </p>
-      <p className="small muted">{t.today.moonIn}: {name('nakshatra', w.moon_nakshatra)}, {rasi(w.moon_rasi)}</p>
+      <p className="small muted">{t.today.moonIn}: {name('nakshatra', x.moon_nakshatra)}, {parts.map((p) => rasi(p.moon_rasi)).join(' → ')}</p>
       <ul className="plain small">
-        {locale === 'en' ? (
-          <>
-            <li><b>{t.today.tarabalam}:</b> {w.tara.name}, the {ordinal(w.tara.count)} star from yours. {sentence(w.tara.note.replace(/^[^:]+tara: /, ''))}</li>
-            <li><b>{t.today.chandrabalam}:</b> {w.chandra.note}</li>
-          </>
-        ) : (
-          <>
-            <li><b>{t.today.tarabalam}:</b> {name('tara', w.tara.name)} ({w.tara.count}) · {t.today.quality[w.tara.quality]}</li>
-            <li><b>{t.today.chandrabalam}:</b> {t.today.fromMoonSign(w.chandra.house)} · {t.today.quality[w.chandra.quality]}</li>
-          </>
-        )}
+        <li><b>{t.today.tarabalam}:</b> {locale === 'en'
+          ? <>{x.tara.name}, the {ordinal(x.tara.count)} star from yours. {sentence(x.tara.note.replace(/^[^:]+tara: /, ''))}</>
+          : <>{name('tara', x.tara.name)} ({x.tara.count}) · {t.today.quality[x.tara.quality]}</>}</li>
+        <li><b>{t.today.chandrabalam}:</b>{!parts[0].when ? <> {said(parts[0].chandra)}</> : (
+          <ul className="chandra-parts">
+            {parts.map((p) => (
+              <li key={p.start}><b>{p.when}:</b> {said(p.chandra)} {!verdict && chip(p.verdict)}</li>
+            ))}
+          </ul>
+        )}</li>
       </ul>
     </div>
   );
