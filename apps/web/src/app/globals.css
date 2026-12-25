@@ -248,6 +248,10 @@ table.limbs th { text-align: left; white-space: nowrap; width: 11rem; font-weigh
 .window p { margin: 0.15rem 0; }
 .window ul { margin: 0.4rem 0 0; }
 .window li + li { margin-top: 0.3rem; }
+.window.next { background: none; border-style: dashed; box-shadow: none; }
+.badge.soft { background: none; color: var(--muted); border: 1px solid var(--line-strong); }
+.window .chandra-parts { margin: 0.2rem 0 0; padding-left: 1.1rem; list-style: disc; }
+.window .chandra-parts b { font-weight: 500; }
 .window-head { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 .chip { margin-left: auto; font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--warn-soft); color: var(--warn-ink); }
 .chip.good { background: var(--good-soft); color: var(--good-ink); }
