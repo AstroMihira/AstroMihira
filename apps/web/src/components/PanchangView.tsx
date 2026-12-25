@@ -73,7 +73,7 @@ export function useTimeRows(p: Panchang): { avoidRows: TimeRow[]; goodRows: Time
 }
 
 /** Date input with previous / today / next buttons. */
-export function DayNav({ day, setDay, min }: { day: string; setDay: (d: string) => void; min?: string }) {
+export function DayNav({ day, setDay, min, onToday }: { day: string; setDay: (d: string) => void; min?: string; onToday?: () => void }) {
   const { t } = useI18n();
   return (
     <>
@@ -84,7 +84,7 @@ export function DayNav({ day, setDay, min }: { day: string; setDay: (d: string) 
       </div>
       <div className="day-nav" role="group" aria-label={t.common.changeDay}>
         <button type="button" onClick={() => setDay(addDays(day, -1))}>{t.common.prev}</button>
-        <button type="button" onClick={() => setDay(localToday())}>{t.common.today}</button>
+        <button type="button" onClick={onToday ?? (() => setDay(localToday()))}>{t.common.today}</button>
         <button type="button" onClick={() => setDay(addDays(day, 1))}>{t.common.next}</button>
       </div>
     </>

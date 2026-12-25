@@ -12,7 +12,7 @@ import { fmtClock, ProfileSwitcher } from '@/components/ProfilesManager';
 import { SampleChart } from '@/components/SampleChart';
 import { profilePlace, useAccount } from '@/lib/account-client';
 import type { StoredChart } from '@/lib/chart-types';
-import { currentPeriod, followingPeriod, partWhen, periodVerdict, shownWindow, taraPeriods, tarasAround, windowNow, type TaraPeriod } from '@/lib/day-window';
+import { currentPeriod, followingPeriod, partWhen, periodVerdict, runningDay, shownWindow, taraPeriods, tarasAround, windowNow, type TaraPeriod } from '@/lib/day-window';
 import { fmtDate, ordinal } from '@/lib/glossary';
 import { useI18n } from '@/lib/i18n/client';
 import { SET } from '@/lib/i18n/ui-settings';
@@ -54,6 +54,8 @@ export function TodayView() {
   const birth = profileBirth ?? (me ? 'missing' : guest);
   const [city, setCity] = useState<PlaceHit | null>(null);
   const [day, setDay] = useState('');
+  /** On until the visitor picks a day: the page then follows the panchangam day, which runs from sunrise to sunrise. */
+  const [follow, setFollow] = useState(true);
   const [data, setData] = useState<TodayPayload | null>(null);
   /** The next day's reading, for the Next box in Why; `of` is the reading it follows. */
   const [following, setFollowing] = useState<{ of: TodayPayload; next: TodayPayload } | null>(null);
@@ -105,6 +107,12 @@ export function TodayView() {
       .finally(() => { if (!ctl.signal.aborted) setLoading(false); });
     return () => ctl.abort();
   }, [birth, city, day]);
+
+  // The device's date is only a first guess: between midnight and sunrise the day before is still running.
+  const running = follow && data && data.response.panchang.date === day ? runningDay(data.response.panchang, now) : day;
+  useEffect(() => {
+    if (running !== day) setDay(running);
+  }, [running, day]);
 
   // While the day's last tara is running, the next one belongs to the next day's reading.
   const wantsNext = useMemo(() => {
@@ -178,7 +186,7 @@ export function TodayView() {
     );
   }
 
-  const shown = data && data.response.panchang.date === day && data.place.id === city?.id ? data : null;
+  const shown = data && running === day && data.response.panchang.date === day && data.place.id === city?.id ? data : null;
   return (
     <div className="panchang today">
       {active ? (
@@ -194,7 +202,9 @@ export function TodayView() {
       )}
       <div className="panchang-controls">
         {city && <PlaceSearch key={city.id} place={city} onChange={chooseCity} label={t.today.whereToday} />}
-        <DayNav day={day} setDay={setDay} min={birth.date} />
+        <DayNav day={day} min={birth.date}
+          setDay={(d) => { setFollow(false); setDay(d); }}
+          onToday={() => { if (!follow) { setFollow(true); setNow(Date.now()); setDay(localToday()); } }} />
       </div>
 
       {error && <p className="error" role="alert">{error}</p>}
@@ -239,6 +249,8 @@ function Reading({ payload, following, now, dim, birthDate }: { payload: TodayPa
           {zone && zone !== p.place.zone && <> · {SET[locale].shownIn(zone, zoneOffset(zone, Date.parse(p.sun.sunrise)))} <Link href="/settings">{SET[locale].change}</Link></>}
         </p>
       </header>
+
+      {isToday && d !== localToday() && <p className="muted">{t.today.sunriseNote(fmtDate(d), clock(p.sun.next_sunrise, ''))}</p>}
 
       <section className={`verdict-card ${main.verdict}`}>
         <p className="verdict-title">{v.title}</p>

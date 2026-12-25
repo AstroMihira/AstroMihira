@@ -5,12 +5,12 @@ import { useEffect, useState } from 'react';
 import { localToday } from '@/components/BirthFields';
 import { NextTara } from '@/components/NextTara';
 import { profilePlace } from '@/lib/account-client';
-import { partWhen, shownWindow, taraPeriods, windowNow, type TaraPeriod } from '@/lib/day-window';
+import { partWhen, runningDay, shownWindow, taraPeriods, windowNow, type TaraPeriod } from '@/lib/day-window';
 import { fmtDate } from '@/lib/glossary';
 import { useI18n } from '@/lib/i18n/client';
 import type { Profile } from '@/lib/profile-types';
 import { useClock, useSettings } from '@/lib/settings-client';
-import type { DayReading, Quality, TodayPayload } from '@/lib/today-types';
+import type { DayReading, DayWindow, Quality, TodayPayload } from '@/lib/today-types';
 
 const CHIP: Record<Quality, string> = { good: 'good', bad: 'careful', neutral: '', weak: '' };
 
@@ -29,13 +29,23 @@ export function MyDay({ profile }: { profile: Profile }) {
     const ctl = new AbortController();
     setData(null);
     setFailed(false);
-    fetch('/api/today', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ birth: { date, time, placeId, fold }, day: localToday(), cityId }),
-      signal: ctl.signal,
-    })
-      .then((res) => (res.ok ? (res.json() as Promise<TodayPayload>) : Promise.reject(new Error('today'))))
+    const read = async (day: string) => {
+      const res = await fetch('/api/today', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ birth: { date, time, placeId, fold }, day, cityId }),
+        signal: ctl.signal,
+      });
+      if (!res.ok) throw new Error('today');
+      return (await res.json()) as TodayPayload;
+    };
+    read(localToday())
+      .then((first) => {
+        // Between midnight and sunrise the day before is still running.
+        const p = first.response.panchang;
+        const day = runningDay(p, Date.now());
+        return day === p.date ? first : read(day);
+      })
       .then(setData)
       .catch(() => { if (!ctl.signal.aborted) setFailed(true); });
     return () => ctl.abort();
@@ -48,7 +58,9 @@ export function MyDay({ profile }: { profile: Profile }) {
   const main = shownWindow(r, Date.now());
   const periods = taraPeriods(r, data.response.panchang);
   const v = t.today.verdict[main.verdict];
-  const tara = r.tara_guide?.[main.tara.number - 1];
+  const p = data.response.panchang;
+  // The engine writes this line in English only. It is about the tara alone, so it stands in that tara's box.
+  const goodFor = locale === 'en' ? r.tara_guide?.[main.tara.number - 1]?.good_for : undefined;
   return (
     <div className={`my-day ${main.verdict}`}>
       <p className="my-day-title">{v.title}</p>
@@ -72,10 +84,9 @@ export function MyDay({ profile }: { profile: Profile }) {
           </div>
         )}
       </dl>
-      <WhyToday r={r} periods={periods} clock={clock} />
+      {p.date !== localToday() && <p className="small muted day-note">{t.today.sunriseNote(fmtDate(p.date), clock(p.sun.next_sunrise, ''))}</p>}
+      <WhyToday r={r} periods={periods} main={main} goodFor={goodFor} clock={clock} />
       <NextTara r={r} periods={periods} now={Date.now()} />
-      {/* The engine writes this line in English only. */}
-      {locale === 'en' && tara?.good_for && <p className="my-day-good"><b>{t.today.goodFor}:</b> {tara.good_for}</p>}
       {r.chandrashtamam_today && <p className="my-day-good"><b>{t.today.chandrashtamam}</b></p>}
     </div>
   );
@@ -85,7 +96,7 @@ export function MyDay({ profile }: { profile: Profile }) {
  * The "why" in short (owner request 2026-12-20): one box per tara of the day, with Tarabalam and
  * Chandrabalam. When the Moon changes sign inside a tara, each Chandrabalam is listed with its time.
  */
-function WhyToday({ r, periods, clock }: { r: DayReading; periods: TaraPeriod[]; clock: (iso: string, day: string) => string }) {
+function WhyToday({ r, periods, main, goodFor, clock }: { r: DayReading; periods: TaraPeriod[]; main: DayWindow; goodFor?: string; clock: (iso: string, day: string) => string }) {
   const { t, name } = useI18n();
   const at = (iso: string) => clock(iso, ''); // always with the date, as on Your Day Today
   const live = windowNow(r, Date.now());
@@ -106,6 +117,8 @@ function WhyToday({ r, periods, clock }: { r: DayReading; periods: TaraPeriod[];
                   <span className={`chip ${CHIP[p.chandra.quality]}`}>{p.chandra.chandrashtamam ? t.today.chandrashtamam : t.today.quality[p.chandra.quality]}</span></span>
               );
             })}
+            {goodFor && x.parts.some((p) => p.start === main.start)
+              && <span><span className="muted">{t.today.goodFor}:</span> {goodFor}</span>}
           </li>
         );
       })}
